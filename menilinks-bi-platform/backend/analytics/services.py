@@ -303,3 +303,4 @@ class UnifiedAnalyticsService:
     def _calculate_profit_margin_change(self, data):
         """Calculate profit margin change (mock for now)"""
         return '-15.4%'
+
