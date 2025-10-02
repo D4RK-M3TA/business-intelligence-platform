@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ page_title }} - Menilinks BI Platform</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        .status-bar {
+            background: #f8f9fa;
+            padding: 15px 30px;
+            border-bottom: 1px solid #e9ecef;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .status-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+        
+        .status-healthy { background: #28a745; }
+        .status-warning { background: #ffc107; }
+        .status-critical { background: #dc3545; }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+        
+        .refresh-btn {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        .refresh-btn:hover {
+            background: #0056b3;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+        
+        .card {
+            background: white;
+            border: 1px solid #e9ecef;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            transition: transform 0.2s;
+        }
+        
+        .card:hover {
+            transform: translateY(-2px);
+        }
+        
+        .card h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+            border-bottom: 2px solid #e9ecef;
+            padding-bottom: 10px;
+        }
+        
+        .metric {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #f8f9fa;
+        }
+        
+        .metric:last-child {
+            border-bottom: none;
+        }
+        
+        .metric-label {
+            font-weight: 500;
+            color: #495057;
+        }
+        
+        .metric-value {
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        .table-list {
+            max-height: 300px;
+            overflow-y: auto;
+            border: 1px solid #e9ecef;
+            border-radius: 5px;
+        }
+        
+        .table-item {
+            padding: 10px 15px;
+            border-bottom: 1px solid #f8f9fa;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .table-item:last-child {
+            border-bottom: none;
+        }
+        
+        .table-item:hover {
+            background: #f8f9fa;
+        }
+        
+        .table-name {
+            font-weight: 500;
+            color: #495057;
+        }
+        
+        .table-count {
+            background: #e9ecef;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.8em;
+            color: #6c757d;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e9ecef;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 5px;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #28a745, #20c997);
+            transition: width 0.3s ease;
+        }
+        
+        .alert {
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .alert-warning {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+        
+        .alert-danger {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #6c757d;
+        }
+        
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #007bff;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .footer {
+            background: #f8f9fa;
+            padding: 20px 30px;
+            text-align: center;
+            color: #6c757d;
+            border-top: 1px solid #e9ecef;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔍 Database Monitoring Dashboard</h1>
+            <p>Real-time database health and performance monitoring</p>
+        </div>
+        
+        <div class="status-bar">
+            <div class="status-indicator">
+                <div class="status-dot status-healthy" id="status-dot"></div>
+                <span id="status-text">Loading...</span>
+            </div>
+            <div style="display: flex; gap: 10px; align-items: center;">
+                <input type="text" id="table-search" placeholder="Search tables..." style="padding: 8px 12px; border: 1px solid #e9ecef; border-radius: 5px; width: 200px;">
+                <button class="refresh-btn" onclick="refreshData()">🔄 Refresh</button>
+            </div>
+        </div>
+        
+        <div class="content">
+            <div id="loading" class="loading">
+                <div class="spinner"></div>
+                <p>Loading database information...</p>
+            </div>
+            
+            <div id="content" style="display: none;">
+                <div id="alerts"></div>
+                
+                <div class="grid">
+                    <!-- Database Info Card -->
+                    <div class="card">
+                        <h3>📊 Database Information</h3>
+                        <div class="metric">
+                            <span class="metric-label">Database Name:</span>
+                            <span class="metric-value" id="db-name">-</span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">Size:</span>
+                            <span class="metric-value" id="db-size">-</span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">Tables:</span>
+                            <span class="metric-value" id="db-tables">-</span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">Total Rows:</span>
+                            <span class="metric-value" id="db-rows">-</span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">Last Modified:</span>
+                            <span class="metric-value" id="db-modified">-</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Health Status Card -->
+                    <div class="card">
+                        <h3>🏥 Health Status</h3>
+                        <div class="metric">
+                            <span class="metric-label">Overall Health:</span>
+                            <span class="metric-value" id="health-overall">-</span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">Health Score:</span>
+                            <span class="metric-value" id="health-score">-</span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">Connection:</span>
+                            <span class="metric-value" id="health-connection">-</span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">Pending Migrations:</span>
+                            <span class="metric-value" id="health-migrations">-</span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">Table Integrity:</span>
+                            <span class="metric-value" id="health-integrity">-</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Migration Status Card -->
+                    <div class="card">
+                        <h3>🔄 Migration Status</h3>
+                        <div class="metric">
+                            <span class="metric-label">Applied Migrations:</span>
+                            <span class="metric-value" id="migrations-applied">-</span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">Pending Migrations:</span>
+                            <span class="metric-value" id="migrations-pending">-</span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">Last Migration:</span>
+                            <span class="metric-value" id="migrations-last">-</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Backup Status Card -->
+                    <div class="card">
+                        <h3>💾 Backup Status</h3>
+                        <div class="metric">
+                            <span class="metric-label">Backup Count:</span>
+                            <span class="metric-value" id="backup-count">-</span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">Latest Backup:</span>
+                            <span class="metric-value" id="backup-latest">-</span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">Total Size:</span>
+                            <span class="metric-value" id="backup-size">-</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Tables Overview -->
+                <div class="card">
+                    <h3>📋 Database Tables ({{ table_stats.total_tables }})</h3>
+                    <div class="table-list" id="tables-list">
+                        <!-- Tables will be populated here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>Last updated: <span id="last-updated">-</span></p>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let refreshInterval;
+        
+        // Initialize dashboard
+        document.addEventListener('DOMContentLoaded', function() {
+            loadData();
+            // Auto-refresh every 30 seconds
+            refreshInterval = setInterval(loadData, 30000);
+            
+            // Add table search functionality
+            document.getElementById('table-search').addEventListener('input', function() {
+                const searchTerm = this.value.toLowerCase();
+                const tableItems = document.querySelectorAll('.table-item');
+                
+                tableItems.forEach(item => {
+                    const tableName = item.querySelector('.table-name').textContent.toLowerCase();
+                    if (tableName.includes(searchTerm)) {
+                        item.style.display = 'flex';
+                    } else {
+                        item.style.display = 'none';
+                    }
+                });
+            });
+        });
+        
+        // Load database data
+        async function loadData() {
+            try {
+                const response = await fetch('/api/v1/database/api/status/');
+                const data = await response.json();
+                
+                updateDashboard(data);
+                hideLoading();
+            } catch (error) {
+                console.error('Error loading data:', error);
+                showError('Failed to load database information');
+                hideLoading();
+            }
+        }
+        
+        // Update dashboard with data
+        function updateDashboard(data) {
+            // Update status
+            updateStatus(data.health_status);
+            
+            // Update database info
+            if (data.database_info) {
+                document.getElementById('db-name').textContent = data.database_info.name || '-';
+                document.getElementById('db-size').textContent = formatBytes(data.database_info.size_bytes);
+                document.getElementById('db-tables').textContent = data.table_stats?.total_tables || '-';
+                document.getElementById('db-rows').textContent = data.table_stats?.total_rows?.toLocaleString() || '-';
+                document.getElementById('db-modified').textContent = formatDate(data.database_info.last_modified);
+            }
+            
+            // Update health status
+            if (data.health_status) {
+                document.getElementById('health-overall').textContent = data.health_status.overall_health;
+                document.getElementById('health-score').textContent = data.health_status.health_score + '%';
+                document.getElementById('health-connection').textContent = data.health_status.connection_healthy ? '✅ Healthy' : '❌ Failed';
+                document.getElementById('health-migrations').textContent = data.health_status.has_pending_migrations ? '⚠️ Pending' : '✅ Up to date';
+                document.getElementById('health-integrity').textContent = getIntegrityStatus(data.health_status.table_integrity);
+            }
+            
+            // Update migration status
+            if (data.migration_status) {
+                document.getElementById('migrations-applied').textContent = data.migration_status.applied_count;
+                document.getElementById('migrations-pending').textContent = data.migration_status.pending_count;
+                document.getElementById('migrations-last').textContent = data.migration_status.applied_migrations[0]?.applied_at ? 
+                    formatDate(data.migration_status.applied_migrations[0].applied_at) : 'None';
+            }
+            
+            // Update backup status
+            if (data.backup_status) {
+                document.getElementById('backup-count').textContent = data.backup_status.backup_count;
+                document.getElementById('backup-latest').textContent = data.backup_status.latest_backup ? 
+                    formatDate(data.backup_status.latest_backup.created_at) : 'None';
+                document.getElementById('backup-size').textContent = formatBytes(data.backup_status.backup_size_total);
+            }
+            
+            // Update tables list
+            updateTablesList(data.table_stats);
+            
+            // Update last updated time
+            document.getElementById('last-updated').textContent = new Date().toLocaleString();
+            
+            // Update alerts
+            updateAlerts(data.health_status);
+        }
+        
+        // Update status indicator
+        function updateStatus(healthStatus) {
+            const statusDot = document.getElementById('status-dot');
+            const statusText = document.getElementById('status-text');
+            
+            if (!healthStatus) {
+                statusDot.className = 'status-dot status-warning';
+                statusText.textContent = 'Unknown';
+                return;
+            }
+            
+            const health = healthStatus.overall_health;
+            if (health === 'healthy') {
+                statusDot.className = 'status-dot status-healthy';
+                statusText.textContent = 'Healthy';
+            } else if (health === 'warning') {
+                statusDot.className = 'status-dot status-warning';
+                statusText.textContent = 'Warning';
+            } else {
+                statusDot.className = 'status-dot status-critical';
+                statusText.textContent = 'Critical';
+            }
+        }
+        
+        // Update tables list
+        function updateTablesList(tableStats) {
+            const tablesList = document.getElementById('tables-list');
+            if (!tableStats || !tableStats.tables) {
+                tablesList.innerHTML = '<div class="table-item"><span>No table data available</span></div>';
+                return;
+            }
+            
+            const tables = Object.entries(tableStats.tables);
+            tablesList.innerHTML = tables.map(([name, stats]) => `
+                <div class="table-item">
+                    <a href="/api/v1/database/table/${name}/" class="table-name" style="color: #007bff; text-decoration: none;">${name}</a>
+                    <span class="table-count">${stats.row_count?.toLocaleString() || 0} rows</span>
+                </div>
+            `).join('');
+        }
+        
+        // Update alerts
+        function updateAlerts(healthStatus) {
+            const alertsContainer = document.getElementById('alerts');
+            alertsContainer.innerHTML = '';
+            
+            if (!healthStatus || !healthStatus.issues || healthStatus.issues.length === 0) {
+                alertsContainer.innerHTML = '<div class="alert alert-success">✅ Database is healthy and running normally</div>';
+                return;
+            }
+            
+            healthStatus.issues.forEach(issue => {
+                const alertClass = healthStatus.overall_health === 'critical' ? 'alert-danger' : 'alert-warning';
+                alertsContainer.innerHTML += `<div class="alert ${alertClass}">⚠️ ${issue}</div>`;
+            });
+        }
+        
+        // Get integrity status
+        function getIntegrityStatus(tableIntegrity) {
+            if (!tableIntegrity) return 'Unknown';
+            
+            const totalTables = Object.keys(tableIntegrity).length;
+            const healthyTables = Object.values(tableIntegrity).filter(Boolean).length;
+            
+            if (healthyTables === totalTables) return '✅ All Healthy';
+            if (healthyTables === 0) return '❌ All Failed';
+            return `⚠️ ${healthyTables}/${totalTables} Healthy`;
+        }
+        
+        // Utility functions
+        function formatBytes(bytes) {
+            if (!bytes) return '-';
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(1024));
+            return Math.round(bytes / Math.pow(1024, i) * 100) / 100 + ' ' + sizes[i];
+        }
+        
+        function formatDate(dateString) {
+            if (!dateString) return '-';
+            return new Date(dateString).toLocaleString();
+        }
+        
+        function hideLoading() {
+            document.getElementById('loading').style.display = 'none';
+            document.getElementById('content').style.display = 'block';
+        }
+        
+        function showError(message) {
+            document.getElementById('alerts').innerHTML = `<div class="alert alert-danger">❌ ${message}</div>`;
+        }
+        
+        // Manual refresh
+        function refreshData() {
+            loadData();
+        }
+        
+        // Cleanup on page unload
+        window.addEventListener('beforeunload', function() {
+            if (refreshInterval) {
+                clearInterval(refreshInterval);
+            }
+        });
+    </script>
+</body>
+</html>

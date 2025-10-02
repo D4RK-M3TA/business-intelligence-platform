@@ -1,0 +1,613 @@
+{% load database_extras %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ page_title }} - Menilinks BI Platform</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        .controls {
+            background: #f8f9fa;
+            padding: 20px 30px;
+            border-bottom: 1px solid #e9ecef;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: center;
+        }
+        
+        .search-box {
+            flex: 1;
+            min-width: 300px;
+            position: relative;
+        }
+        
+        .search-input {
+            width: 100%;
+            padding: 12px 45px 12px 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        .search-input:focus {
+            outline: none;
+            border-color: #007bff;
+        }
+        
+        .search-icon {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #6c757d;
+        }
+        
+        .control-group {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        
+        .control-group label {
+            font-weight: 500;
+            color: #495057;
+            white-space: nowrap;
+        }
+        
+        .control-select {
+            padding: 8px 12px;
+            border: 1px solid #e9ecef;
+            border-radius: 5px;
+            background: white;
+            font-size: 14px;
+        }
+        
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.3s;
+        }
+        
+        .btn-primary {
+            background: #007bff;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #0056b3;
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #545b62;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .table-info {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .table-stats {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .stat-item {
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        .stat-label {
+            font-size: 0.9em;
+            color: #6c757d;
+        }
+        
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+        
+        .data-table th {
+            background: #2c3e50;
+            color: white;
+            padding: 15px 12px;
+            text-align: left;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            position: relative;
+        }
+        
+        .data-table th:hover {
+            background: #34495e;
+        }
+        
+        .data-table th.sortable::after {
+            content: '↕';
+            position: absolute;
+            right: 8px;
+            opacity: 0.5;
+        }
+        
+        .data-table th.sort-asc::after {
+            content: '↑';
+            opacity: 1;
+        }
+        
+        .data-table th.sort-desc::after {
+            content: '↓';
+            opacity: 1;
+        }
+        
+        .data-table td {
+            padding: 12px;
+            border-bottom: 1px solid #f8f9fa;
+            vertical-align: top;
+        }
+        
+        .data-table tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .data-table tr:nth-child(even) {
+            background: #fafbfc;
+        }
+        
+        .data-table tr:nth-child(even):hover {
+            background: #f1f3f4;
+        }
+        
+        .cell-content {
+            max-width: 200px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        
+        .cell-content.expandable {
+            cursor: pointer;
+        }
+        
+        .cell-content.expandable:hover {
+            color: #007bff;
+        }
+        
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .pagination-info {
+            color: #6c757d;
+            font-size: 14px;
+        }
+        
+        .pagination-controls {
+            display: flex;
+            gap: 5px;
+        }
+        
+        .page-btn {
+            padding: 8px 12px;
+            border: 1px solid #e9ecef;
+            background: white;
+            color: #495057;
+            text-decoration: none;
+            border-radius: 5px;
+            transition: all 0.3s;
+        }
+        
+        .page-btn:hover {
+            background: #f8f9fa;
+            border-color: #007bff;
+            color: #007bff;
+        }
+        
+        .page-btn.active {
+            background: #007bff;
+            color: white;
+            border-color: #007bff;
+        }
+        
+        .page-btn.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #6c757d;
+        }
+        
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #007bff;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .no-data {
+            text-align: center;
+            padding: 40px;
+            color: #6c757d;
+        }
+        
+        .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #007bff;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        
+        .back-link:hover {
+            text-decoration: underline;
+        }
+        
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        
+        @media (max-width: 768px) {
+            .controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .search-box {
+                min-width: auto;
+            }
+            
+            .table-info {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .data-table {
+                font-size: 14px;
+            }
+            
+            .data-table th,
+            .data-table td {
+                padding: 8px 6px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📋 Table Viewer</h1>
+            <p>{{ table_name }} - Browse and search table data</p>
+        </div>
+        
+        <div class="controls">
+            <div class="search-box">
+                <input type="text" id="search-input" class="search-input" placeholder="Search in all columns..." value="{{ search }}">
+                <span class="search-icon">🔍</span>
+            </div>
+            
+            <div class="control-group">
+                <label for="sort-select">Sort by:</label>
+                <select id="sort-select" class="control-select">
+                    <option value="">No sorting</option>
+                    {% for column in table_data.columns %}
+                    <option value="{{ column }}" {% if sort_by == column %}selected{% endif %}>{{ column }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="control-group">
+                <label for="order-select">Order:</label>
+                <select id="order-select" class="control-select">
+                    <option value="asc" {% if sort_order == 'asc' %}selected{% endif %}>Ascending</option>
+                    <option value="desc" {% if sort_order == 'desc' %}selected{% endif %}>Descending</option>
+                </select>
+            </div>
+            
+            <div class="control-group">
+                <label for="limit-select">Rows per page:</label>
+                <select id="limit-select" class="control-select">
+                    <option value="25" {% if limit == 25 %}selected{% endif %}>25</option>
+                    <option value="50" {% if limit == 50 %}selected{% endif %}>50</option>
+                    <option value="100" {% if limit == 100 %}selected{% endif %}>100</option>
+                    <option value="250" {% if limit == 250 %}selected{% endif %}>250</option>
+                    <option value="500" {% if limit == 500 %}selected{% endif %}>500</option>
+                </select>
+            </div>
+            
+            <button class="btn btn-primary" onclick="refreshData()">🔄 Refresh</button>
+        </div>
+        
+        <div class="content">
+            <a href="/api/v1/database/public/" class="back-link">← Back to Database Dashboard</a>
+            
+            {% if table_data.error %}
+            <div class="error">
+                <strong>Error:</strong> {{ table_data.error }}
+            </div>
+            {% else %}
+            <div class="table-info">
+                <div class="table-stats">
+                    <div class="stat-item">
+                        <div class="stat-value">{{ table_data.total_count|default:0|floatformat:0 }}</div>
+                        <div class="stat-label">Total Rows</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">{{ table_data.columns|length }}</div>
+                        <div class="stat-label">Columns</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">{{ table_data.data|length }}</div>
+                        <div class="stat-label">Showing</div>
+                    </div>
+                </div>
+                
+                {% if search %}
+                <div class="search-info">
+                    <strong>Search results for:</strong> "{{ search }}"
+                </div>
+                {% endif %}
+            </div>
+            
+            <div id="table-container">
+                {% if table_data.data %}
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            {% for column in table_data.columns %}
+                            <th class="sortable" onclick="sortTable('{{ column }}')" data-column="{{ column }}">
+                                {{ column }}
+                            </th>
+                            {% endfor %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in table_data.data %}
+                        <tr>
+                            {% for column in table_data.columns %}
+                            <td>
+                                <div class="cell-content expandable" title="{{ row|get_item:column|default:'' }}">
+                                    {{ row|get_item:column|default:''|truncatechars:50 }}
+                                </div>
+                            </td>
+                            {% endfor %}
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                
+                {% if table_data.total_pages > 1 %}
+                <div class="pagination">
+                    <div class="pagination-info">
+                        Showing {{ table_data.data|length }} of {{ table_data.total_count }} rows
+                        (Page {{ table_data.page }} of {{ table_data.total_pages }})
+                    </div>
+                    
+                    <div class="pagination-controls">
+                        {% if table_data.has_previous %}
+                        <a href="?page=1&search={{ search }}&sort={{ sort_by }}&order={{ sort_order }}&limit={{ limit }}" class="page-btn">« First</a>
+                        <a href="?page={{ table_data.page|add:'-1' }}&search={{ search }}&sort={{ sort_by }}&order={{ sort_order }}&limit={{ limit }}" class="page-btn">‹ Previous</a>
+                        {% else %}
+                        <span class="page-btn disabled">« First</span>
+                        <span class="page-btn disabled">‹ Previous</span>
+                        {% endif %}
+                        
+                        {% for page_num in table_data.page|get_page_range:table_data.total_pages %}
+                        {% if page_num == table_data.page %}
+                        <span class="page-btn active">{{ page_num }}</span>
+                        {% else %}
+                        <a href="?page={{ page_num }}&search={{ search }}&sort={{ sort_by }}&order={{ sort_order }}&limit={{ limit }}" class="page-btn">{{ page_num }}</a>
+                        {% endif %}
+                        {% endfor %}
+                        
+                        {% if table_data.has_next %}
+                        <a href="?page={{ table_data.page|add:'1' }}&search={{ search }}&sort={{ sort_by }}&order={{ sort_order }}&limit={{ limit }}" class="page-btn">Next ›</a>
+                        <a href="?page={{ table_data.total_pages }}&search={{ search }}&sort={{ sort_by }}&order={{ sort_order }}&limit={{ limit }}" class="page-btn">Last »</a>
+                        {% else %}
+                        <span class="page-btn disabled">Next ›</span>
+                        <span class="page-btn disabled">Last »</span>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endif %}
+                
+                {% else %}
+                <div class="no-data">
+                    <h3>No data found</h3>
+                    <p>{% if search %}No rows match your search criteria.{% else %}This table appears to be empty.{% endif %}</p>
+                </div>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let currentSortColumn = '{{ sort_by }}';
+        let currentSortOrder = '{{ sort_order }}';
+        let searchTimeout;
+        
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set up event listeners
+            document.getElementById('search-input').addEventListener('input', handleSearch);
+            document.getElementById('sort-select').addEventListener('change', handleSort);
+            document.getElementById('order-select').addEventListener('change', handleSort);
+            document.getElementById('limit-select').addEventListener('change', handleLimitChange);
+            
+            // Update sort indicators
+            updateSortIndicators();
+        });
+        
+        // Handle search input
+        function handleSearch() {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => {
+                refreshData();
+            }, 500);
+        }
+        
+        // Handle sort changes
+        function handleSort() {
+            refreshData();
+        }
+        
+        // Handle limit changes
+        function handleLimitChange() {
+            refreshData();
+        }
+        
+        // Sort table by column
+        function sortTable(column) {
+            if (currentSortColumn === column) {
+                currentSortOrder = currentSortOrder === 'asc' ? 'desc' : 'asc';
+            } else {
+                currentSortColumn = column;
+                currentSortOrder = 'asc';
+            }
+            
+            // Update select elements
+            document.getElementById('sort-select').value = column;
+            document.getElementById('order-select').value = currentSortOrder;
+            
+            refreshData();
+        }
+        
+        // Update sort indicators
+        function updateSortIndicators() {
+            const headers = document.querySelectorAll('.data-table th.sortable');
+            headers.forEach(header => {
+                const column = header.dataset.column;
+                header.classList.remove('sort-asc', 'sort-desc');
+                
+                if (column === currentSortColumn) {
+                    header.classList.add(`sort-${currentSortOrder}`);
+                }
+            });
+        }
+        
+        // Refresh data
+        function refreshData() {
+            const search = document.getElementById('search-input').value;
+            const sort = document.getElementById('sort-select').value;
+            const order = document.getElementById('order-select').value;
+            const limit = document.getElementById('limit-select').value;
+            
+            const url = new URL(window.location);
+            url.searchParams.set('search', search);
+            url.searchParams.set('sort', sort);
+            url.searchParams.set('order', order);
+            url.searchParams.set('limit', limit);
+            url.searchParams.set('page', '1'); // Reset to first page
+            
+            window.location.href = url.toString();
+        }
+        
+        // Expand cell content on click
+        document.addEventListener('click', function(e) {
+            if (e.target.classList.contains('expandable')) {
+                const content = e.target.textContent;
+                if (content.length > 50) {
+                    if (e.target.style.whiteSpace === 'normal') {
+                        e.target.style.whiteSpace = 'nowrap';
+                        e.target.style.overflow = 'hidden';
+                        e.target.style.textOverflow = 'ellipsis';
+                    } else {
+                        e.target.style.whiteSpace = 'normal';
+                        e.target.style.overflow = 'visible';
+                        e.target.style.textOverflow = 'clip';
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

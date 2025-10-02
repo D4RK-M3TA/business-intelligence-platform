@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Test - No Authentication Required</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .loading { animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .5; } }
+    </style>
+</head>
+<body class="bg-gray-100">
+    <div class="min-h-screen p-6">
+        <div class="max-w-7xl mx-auto">
+            <h1 class="text-3xl font-bold text-gray-900 mb-8">Dashboard Test - Working!</h1>
+            
+            <div id="loading" class="text-center py-12">
+                <div class="loading text-2xl text-blue-600">Loading dashboard data...</div>
+            </div>
+            
+            <div id="content" class="hidden">
+                <!-- KPIs Section -->
+                <div class="mb-8">
+                    <h2 class="text-2xl font-semibold text-gray-900 mb-6">Key Performance Indicators</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6" id="kpis-grid">
+                        <!-- KPIs will be inserted here -->
+                    </div>
+                </div>
+                
+                <!-- Charts Section -->
+                <div class="mb-8">
+                    <h2 class="text-2xl font-semibold text-gray-900 mb-6">Charts & Analytics</h2>
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div class="bg-white rounded-lg shadow p-6">
+                            <h3 class="text-lg font-medium text-gray-900 mb-4">Revenue Trend</h3>
+                            <div id="revenue-chart" class="h-64 bg-gray-50 rounded flex items-center justify-center">
+                                <p class="text-gray-500">Chart data loaded</p>
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-lg shadow p-6">
+                            <h3 class="text-lg font-medium text-gray-900 mb-4">Production Overview</h3>
+                            <div id="production-chart" class="h-64 bg-gray-50 rounded flex items-center justify-center">
+                                <p class="text-gray-500">Chart data loaded</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Alerts Section -->
+                <div class="mb-8">
+                    <h2 class="text-2xl font-semibold text-gray-900 mb-6">Recent Alerts</h2>
+                    <div class="bg-white rounded-lg shadow" id="alerts-container">
+                        <!-- Alerts will be inserted here -->
+                    </div>
+                </div>
+                
+                <!-- Raw Data Section -->
+                <div class="mb-8">
+                    <h2 class="text-2xl font-semibold text-gray-900 mb-6">Raw API Data</h2>
+                    <div class="bg-white rounded-lg shadow p-6">
+                        <details>
+                            <summary class="cursor-pointer font-medium text-gray-900 mb-4">Click to view raw API responses</summary>
+                            <div class="space-y-4">
+                                <div>
+                                    <h4 class="font-medium text-gray-700 mb-2">KPIs Data:</h4>
+                                    <pre class="bg-gray-50 p-4 rounded text-xs overflow-auto" id="kpis-raw"></pre>
+                                </div>
+                                <div>
+                                    <h4 class="font-medium text-gray-700 mb-2">Widgets Data:</h4>
+                                    <pre class="bg-gray-50 p-4 rounded text-xs overflow-auto" id="widgets-raw"></pre>
+                                </div>
+                                <div>
+                                    <h4 class="font-medium text-gray-700 mb-2">Dashboards Data:</h4>
+                                    <pre class="bg-gray-50 p-4 rounded text-xs overflow-auto" id="dashboards-raw"></pre>
+                                </div>
+                            </div>
+                        </details>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="error" class="hidden">
+                <div class="bg-red-50 border border-red-200 rounded-lg p-6 text-center">
+                    <h3 class="text-lg font-medium text-red-800 mb-2">Error Loading Dashboard</h3>
+                    <p class="text-red-600 mb-4" id="error-message"></p>
+                    <button onclick="loadDashboard()" class="bg-red-600 text-white px-4 py-2 rounded hover:bg-red-700">
+                        Retry
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function loadDashboard() {
+            const loadingEl = document.getElementById('loading');
+            const contentEl = document.getElementById('content');
+            const errorEl = document.getElementById('error');
+            
+            loadingEl.classList.remove('hidden');
+            contentEl.classList.add('hidden');
+            errorEl.classList.add('hidden');
+            
+            try {
+                // Fetch all dashboard data
+                const [kpisResponse, widgetsResponse, dashboardsResponse] = await Promise.all([
+                    fetch('http://localhost:8000/api/v1/dashboard/kpis/'),
+                    fetch('http://localhost:8000/api/v1/dashboard/widgets/'),
+                    fetch('http://localhost:8000/api/v1/dashboard/dashboards/')
+                ]);
+                
+                const kpis = await kpisResponse.json();
+                const widgets = await widgetsResponse.json();
+                const dashboards = await dashboardsResponse.json();
+                
+                // Display KPIs
+                const kpisGrid = document.getElementById('kpis-grid');
+                kpisGrid.innerHTML = `
+                    <div class="bg-white rounded-lg shadow p-6">
+                        <h3 class="text-sm font-medium text-gray-500">Total Revenue</h3>
+                        <p class="text-2xl font-bold text-green-600">${kpis.totalRevenue.value}</p>
+                        <p class="text-sm text-green-600">${kpis.totalRevenue.change}</p>
+                    </div>
+                    <div class="bg-white rounded-lg shadow p-6">
+                        <h3 class="text-sm font-medium text-gray-500">Chrome Processed</h3>
+                        <p class="text-2xl font-bold text-blue-600">${kpis.chromeProcessed.value}</p>
+                        <p class="text-sm text-blue-600">${kpis.chromeProcessed.change}</p>
+                    </div>
+                    <div class="bg-white rounded-lg shadow p-6">
+                        <h3 class="text-sm font-medium text-gray-500">Active Projects</h3>
+                        <p class="text-2xl font-bold text-purple-600">${kpis.activeProjects.value}</p>
+                        <p class="text-sm text-purple-600">${kpis.activeProjects.change}</p>
+                    </div>
+                    <div class="bg-white rounded-lg shadow p-6">
+                        <h3 class="text-sm font-medium text-gray-500">Avg Processing Time</h3>
+                        <p class="text-2xl font-bold text-orange-600">${kpis.avgProcessingTime.value}</p>
+                        <p class="text-sm text-orange-600">${kpis.avgProcessingTime.change}</p>
+                    </div>
+                `;
+                
+                // Display Alerts
+                const alertsContainer = document.getElementById('alerts-container');
+                alertsContainer.innerHTML = `
+                    <div class="p-6">
+                        <h3 class="text-lg font-medium text-gray-900 mb-4">Recent Alerts</h3>
+                        <div class="space-y-3">
+                            ${kpis.recentAlerts.map(alert => `
+                                <div class="flex items-center space-x-3 p-3 bg-gray-50 rounded">
+                                    <div class="w-2 h-2 rounded-full ${alert.severity === 'high' ? 'bg-red-500' : alert.severity === 'medium' ? 'bg-yellow-500' : 'bg-green-500'}"></div>
+                                    <div class="flex-1">
+                                        <p class="text-sm font-medium text-gray-900">${alert.title}</p>
+                                        <p class="text-sm text-gray-500">${alert.description}</p>
+                                    </div>
+                                    <div class="text-xs text-gray-400">${alert.time}</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+                
+                // Display raw data
+                document.getElementById('kpis-raw').textContent = JSON.stringify(kpis, null, 2);
+                document.getElementById('widgets-raw').textContent = JSON.stringify(widgets, null, 2);
+                document.getElementById('dashboards-raw').textContent = JSON.stringify(dashboards, null, 2);
+                
+                // Show content
+                loadingEl.classList.add('hidden');
+                contentEl.classList.remove('hidden');
+                
+            } catch (error) {
+                console.error('Error loading dashboard:', error);
+                loadingEl.classList.add('hidden');
+                errorEl.classList.remove('hidden');
+                document.getElementById('error-message').textContent = error.message;
+            }
+        }
+        
+        // Load dashboard when page loads
+        loadDashboard();
+    </script>
+</body>
+</html> 

@@ -1,0 +1,39 @@
+{
+  "model_name": "RandomForest",
+  "training_date": "2025-09-01T19:19:16.922828",
+  "excluded_period": "2025-06-01 onwards",
+  "data_range": {
+    "start": "2022-01-01T00:00:00",
+    "end": "2025-05-01T00:00:00"
+  },
+  "performance_metrics": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1_score": 1.0,
+    "auc": 1.0
+  },
+  "feature_columns": [
+    "total_quantity",
+    "total_revenue",
+    "total_direct_cost",
+    "total_gross_profit",
+    "total_expense",
+    "total_net_profit",
+    "avg_sale_price",
+    "avg_cost_price",
+    "num_txns",
+    "pct_crushed",
+    "pct_tailings",
+    "pct_uncrushed",
+    "trailing3_avg_qty",
+    "qty_next1"
+  ],
+  "class_distribution_original": [
+    474,
+    6
+  ],
+  "class_distribution_balanced": [
+    474,
+    474
+  ]
+}

@@ -1,0 +1,488 @@
+customer_name,churn_probability,churn_prediction,risk_segment,confidence_score
+AIG Reserves,0.0007142857142857143,0,low,0.9985714285714286
+AIG Reserves,0.001,0,low,0.998
+AIG Reserves,0.0,0,low,1.0
+AIG Reserves,0.0,0,low,1.0
+AIG Reserves,0.0,0,low,1.0
+AIG Reserves,0.0025,0,low,0.995
+AIG Reserves,0.0,0,low,1.0
+AIG Reserves,0.0,0,low,1.0
+AIG Reserves,0.0,0,low,1.0
+AIG Reserves,0.0,0,low,1.0
+AIG Reserves,0.0,0,low,1.0
+AIG Reserves,0.0,0,low,1.0
+AIG Reserves,0.0,0,low,1.0
+AIG Reserves,0.0,0,low,1.0
+AIG Reserves,0.0,0,low,1.0
+AIG Reserves,0.0,0,low,1.0
+AIG Reserves,0.0,0,low,1.0
+AIG Reserves,0.0025,0,low,0.995
+AIG Reserves,0.0047619047619047615,0,low,0.9904761904761905
+AIG Reserves,0.0,0,low,1.0
+AIG Reserves,0.0,0,low,1.0
+AIG Reserves,0.0,0,low,1.0
+AIG Reserves,0.0,0,low,1.0
+AIG Reserves,0.001,0,low,0.998
+AIG Reserves,0.0,0,low,1.0
+AIG Reserves,0.0,0,low,1.0
+AIG Reserves,0.0,0,low,1.0
+AIG Reserves,0.0075,0,low,0.985
+AIG Reserves,0.0,0,low,1.0
+AIG Reserves,0.001,0,low,0.998
+AIG Reserves,0.017557497323509037,0,low,0.9648850053529819
+AIG Reserves,0.0025,0,low,0.995
+AIG Reserves,0.034333333333333334,0,low,0.9313333333333333
+AIG Reserves,0.015666666666666666,0,low,0.9686666666666667
+AIG Reserves,0.02791666666666667,0,low,0.9441666666666667
+AIG Reserves,0.005464285714285715,0,low,0.9890714285714286
+AIG Reserves,0.028416666666666663,0,low,0.9431666666666667
+AIG Reserves,0.01,0,low,0.98
+AIG Reserves,0.9036291334783663,1,high,0.8072582669567325
+Bucwa Business Trading Cc,0.012130952380952383,0,low,0.9757380952380952
+Bucwa Business Trading Cc,0.0025,0,low,0.995
+Bucwa Business Trading Cc,0.008333333333333333,0,low,0.9833333333333333
+Bucwa Business Trading Cc,0.0,0,low,1.0
+Bucwa Business Trading Cc,0.001,0,low,0.998
+Bucwa Business Trading Cc,0.0,0,low,1.0
+Bucwa Business Trading Cc,0.005,0,low,0.99
+Bucwa Business Trading Cc,0.0025,0,low,0.995
+Bucwa Business Trading Cc,0.005,0,low,0.99
+Bucwa Business Trading Cc,0.0,0,low,1.0
+Bucwa Business Trading Cc,0.0025,0,low,0.995
+Bucwa Business Trading Cc,0.0,0,low,1.0
+Bucwa Business Trading Cc,0.0,0,low,1.0
+Bucwa Business Trading Cc,0.0,0,low,1.0
+Bucwa Business Trading Cc,0.0,0,low,1.0
+Bucwa Business Trading Cc,0.0,0,low,1.0
+Bucwa Business Trading Cc,0.0,0,low,1.0
+Bucwa Business Trading Cc,0.0,0,low,1.0
+Bucwa Business Trading Cc,0.0,0,low,1.0
+Bucwa Business Trading Cc,0.0,0,low,1.0
+Bucwa Business Trading Cc,0.0,0,low,1.0
+Bucwa Business Trading Cc,0.0,0,low,1.0
+Bucwa Business Trading Cc,0.0,0,low,1.0
+Bucwa Business Trading Cc,0.0,0,low,1.0
+Bucwa Business Trading Cc,0.0,0,low,1.0
+Bucwa Business Trading Cc,0.0,0,low,1.0
+Bucwa Business Trading Cc,0.0,0,low,1.0
+Bucwa Business Trading Cc,0.0285,0,low,0.943
+Bucwa Business Trading Cc,0.04583333333333333,0,low,0.9083333333333333
+Bucwa Business Trading Cc,0.0,0,low,1.0
+Bucwa Business Trading Cc,0.0,0,low,1.0
+Bucwa Business Trading Cc,0.0,0,low,1.0
+Bucwa Business Trading Cc,0.6565833333333333,1,medium,0.3131666666666666
+Excel Products Pty Ltd,0.0,0,low,1.0
+Excel Products Pty Ltd,0.0,0,low,1.0
+Excel Products Pty Ltd,0.0,0,low,1.0
+Excel Products Pty Ltd,0.001,0,low,0.998
+Excel Products Pty Ltd,0.0,0,low,1.0
+Excel Products Pty Ltd,0.012083333333333333,0,low,0.9758333333333333
+Excel Products Pty Ltd,0.01,0,low,0.98
+Excel Products Pty Ltd,0.0,0,low,1.0
+Excel Products Pty Ltd,0.0,0,low,1.0
+Excel Products Pty Ltd,0.0,0,low,1.0
+Excel Products Pty Ltd,0.0,0,low,1.0
+Excel Products Pty Ltd,0.0,0,low,1.0
+Excel Products Pty Ltd,0.0,0,low,1.0
+Excel Products Pty Ltd,0.0,0,low,1.0
+Excel Products Pty Ltd,0.0025,0,low,0.995
+Excel Products Pty Ltd,0.0,0,low,1.0
+Excel Products Pty Ltd,0.0,0,low,1.0
+Excel Products Pty Ltd,0.0,0,low,1.0
+Excel Products Pty Ltd,0.0,0,low,1.0
+Excel Products Pty Ltd,0.0,0,low,1.0
+Excel Products Pty Ltd,0.0,0,low,1.0
+Excel Products Pty Ltd,0.0,0,low,1.0
+Excel Products Pty Ltd,0.0,0,low,1.0
+Excel Products Pty Ltd,0.0,0,low,1.0
+Excel Products Pty Ltd,0.0,0,low,1.0
+Excel Products Pty Ltd,0.0,0,low,1.0
+Excel Products Pty Ltd,0.0,0,low,1.0
+Excel Products Pty Ltd,0.0,0,low,1.0
+Excel Products Pty Ltd,0.0,0,low,1.0
+Excel Products Pty Ltd,0.0,0,low,1.0
+Excel Products Pty Ltd,0.0,0,low,1.0
+Excel Products Pty Ltd,0.0025,0,low,0.995
+Excel Products Pty Ltd,0.0,0,low,1.0
+Excel Products Pty Ltd,0.0,0,low,1.0
+Excel Products Pty Ltd,0.0,0,low,1.0
+Excel Products Pty Ltd,0.026583333333333327,0,low,0.9468333333333333
+Excel Products Pty Ltd,0.0,0,low,1.0
+Excel Products Pty Ltd,0.009047619047619047,0,low,0.981904761904762
+Excel Products Pty Ltd,0.0719758064516129,0,low,0.8560483870967742
+Excel Products Pty Ltd,0.9350621112003155,1,high,0.8701242224006309
+Ezulwini Group Pty Ltd,0.0,0,low,1.0
+Ezulwini Group Pty Ltd,0.0,0,low,1.0
+Ezulwini Group Pty Ltd,0.0,0,low,1.0
+Ezulwini Group Pty Ltd,0.0,0,low,1.0
+Ezulwini Group Pty Ltd,0.0,0,low,1.0
+Ezulwini Group Pty Ltd,0.0,0,low,1.0
+Ezulwini Group Pty Ltd,0.028333333333333332,0,low,0.9433333333333334
+Ezulwini Group Pty Ltd,0.0,0,low,1.0
+Ezulwini Group Pty Ltd,0.0,0,low,1.0
+Ezulwini Group Pty Ltd,0.0,0,low,1.0
+Ezulwini Group Pty Ltd,0.01583333333333333,0,low,0.9683333333333334
+Ezulwini Group Pty Ltd,0.0,0,low,1.0
+Ezulwini Group Pty Ltd,0.0,0,low,1.0
+Ezulwini Group Pty Ltd,0.0,0,low,1.0
+Ezulwini Group Pty Ltd,0.0,0,low,1.0
+Ezulwini Group Pty Ltd,0.0,0,low,1.0
+Ezulwini Group Pty Ltd,0.03741666666666667,0,low,0.9251666666666667
+Ezulwini Group Pty Ltd,0.00375,0,low,0.9925
+Ezulwini Group Pty Ltd,0.0,0,low,1.0
+Ezulwini Group Pty Ltd,0.0008333333333333333,0,low,0.9983333333333333
+Ezulwini Group Pty Ltd,0.0,0,low,1.0
+Ezulwini Group Pty Ltd,0.0,0,low,1.0
+Ezulwini Group Pty Ltd,0.0,0,low,1.0
+Ezulwini Group Pty Ltd,0.0,0,low,1.0
+Ezulwini Group Pty Ltd,0.0,0,low,1.0
+Ezulwini Group Pty Ltd,0.0,0,low,1.0
+Ezulwini Group Pty Ltd,0.0,0,low,1.0
+Ezulwini Group Pty Ltd,0.0,0,low,1.0
+Ezulwini Group Pty Ltd,0.001,0,low,0.998
+Ezulwini Group Pty Ltd,0.011893617021276594,0,low,0.9762127659574468
+Ezulwini Group Pty Ltd,0.001,0,low,0.998
+Ezulwini Group Pty Ltd,0.04491666666666666,0,low,0.9101666666666667
+Ezulwini Group Pty Ltd,0.02475,0,low,0.9505
+Ezulwini Group Pty Ltd,0.011416666666666665,0,low,0.9771666666666666
+Ezulwini Group Pty Ltd,0.023333333333333334,0,low,0.9533333333333334
+Ezulwini Group Pty Ltd,0.0,0,low,1.0
+Ezulwini Group Pty Ltd,0.9379591117662461,1,high,0.8759182235324923
+Jubilee Metals Group,0.029964285714285714,0,low,0.9400714285714286
+Jubilee Metals Group,0.0,0,low,1.0
+Jubilee Metals Group,0.001,0,low,0.998
+Jubilee Metals Group,0.02583333333333333,0,low,0.9483333333333334
+Jubilee Metals Group,0.005,0,low,0.99
+Jubilee Metals Group,0.0,0,low,1.0
+Jubilee Metals Group,0.0,0,low,1.0
+Jubilee Metals Group,0.0025,0,low,0.995
+Jubilee Metals Group,0.0,0,low,1.0
+Jubilee Metals Group,0.005,0,low,0.99
+Jubilee Metals Group,0.0,0,low,1.0
+Jubilee Metals Group,0.012934924078091105,0,low,0.9741301518438178
+Jubilee Metals Group,0.00875,0,low,0.9825
+Jubilee Metals Group,0.0536410644289683,0,low,0.8927178711420634
+Jubilee Metals Group,0.02037280701754386,0,low,0.9592543859649123
+Jubilee Metals Group,0.0,0,low,1.0
+Jubilee Metals Group,0.0,0,low,1.0
+Jubilee Metals Group,0.02875,0,low,0.9425
+Jubilee Metals Group,0.0075,0,low,0.985
+Jubilee Metals Group,0.001,0,low,0.998
+Jubilee Metals Group,0.0,0,low,1.0
+Jubilee Metals Group,0.0,0,low,1.0
+Jubilee Metals Group,0.0,0,low,1.0
+Jubilee Metals Group,0.0,0,low,1.0
+Jubilee Metals Group,0.0,0,low,1.0
+Jubilee Metals Group,0.0,0,low,1.0
+Jubilee Metals Group,0.0025,0,low,0.995
+Jubilee Metals Group,0.0,0,low,1.0
+Jubilee Metals Group,0.0,0,low,1.0
+Jubilee Metals Group,0.0,0,low,1.0
+Jubilee Metals Group,0.005,0,low,0.99
+Jubilee Metals Group,0.036000000000000004,0,low,0.9279999999999999
+Jubilee Metals Group,0.056380952380952386,0,low,0.8872380952380953
+Jubilee Metals Group,0.18981804733727808,0,low,0.6203639053254438
+Jubilee Metals Group,0.9997813586250786,1,high,0.9995627172501571
+Mokopane Mining Services,0.0,0,low,1.0
+Mokopane Mining Services,0.0,0,low,1.0
+Mokopane Mining Services,0.0,0,low,1.0
+Mokopane Mining Services,0.0,0,low,1.0
+Mokopane Mining Services,0.0,0,low,1.0
+Mokopane Mining Services,0.04697356912045946,0,low,0.9060528617590811
+Mokopane Mining Services,0.0025,0,low,0.995
+Mokopane Mining Services,0.0085,0,low,0.983
+Mokopane Mining Services,0.0,0,low,1.0
+Mokopane Mining Services,0.0275,0,low,0.945
+Mokopane Mining Services,0.0,0,low,1.0
+Mokopane Mining Services,0.005,0,low,0.99
+Mokopane Mining Services,0.0,0,low,1.0
+Mokopane Mining Services,0.0016666666666666666,0,low,0.9966666666666667
+Mokopane Mining Services,0.0016666666666666666,0,low,0.9966666666666667
+Mokopane Mining Services,0.0,0,low,1.0
+Mokopane Mining Services,0.06295057788405359,0,low,0.8740988442318929
+Mokopane Mining Services,0.0,0,low,1.0
+Mokopane Mining Services,0.0,0,low,1.0
+Mokopane Mining Services,0.006666666666666666,0,low,0.9866666666666667
+Mokopane Mining Services,0.024474163990175705,0,low,0.9510516720196486
+Mokopane Mining Services,0.0,0,low,1.0
+Mokopane Mining Services,0.0016666666666666666,0,low,0.9966666666666667
+Mokopane Mining Services,0.0125,0,low,0.975
+Mokopane Mining Services,0.0,0,low,1.0
+Mokopane Mining Services,0.0,0,low,1.0
+Mokopane Mining Services,0.0,0,low,1.0
+Mokopane Mining Services,0.02008333333333333,0,low,0.9598333333333333
+Mokopane Mining Services,0.0,0,low,1.0
+Mokopane Mining Services,0.029680304341052895,0,low,0.9406393913178942
+Mokopane Mining Services,0.0045,0,low,0.991
+Mokopane Mining Services,0.026416666666666665,0,low,0.9471666666666667
+Mokopane Mining Services,0.05041666666666666,0,low,0.8991666666666667
+Mokopane Mining Services,0.09137500000000001,0,low,0.81725
+Mokopane Mining Services,0.9562529714153691,1,high,0.9125059428307383
+RM Commodity Traders,0.03991666666666667,0,low,0.9201666666666667
+RM Commodity Traders,0.02125,0,low,0.9575
+RM Commodity Traders,0.008333333333333333,0,low,0.9833333333333333
+RM Commodity Traders,0.01387280701754386,0,low,0.9722543859649123
+RM Commodity Traders,0.0016666666666666666,0,low,0.9966666666666667
+RM Commodity Traders,0.056499999999999995,0,low,0.887
+RM Commodity Traders,0.015,0,low,0.97
+RM Commodity Traders,0.02083333333333333,0,low,0.9583333333333334
+RM Commodity Traders,0.001,0,low,0.998
+RM Commodity Traders,0.0,0,low,1.0
+RM Commodity Traders,0.0,0,low,1.0
+RM Commodity Traders,0.006666666666666666,0,low,0.9866666666666667
+RM Commodity Traders,0.0,0,low,1.0
+RM Commodity Traders,0.0,0,low,1.0
+RM Commodity Traders,0.0,0,low,1.0
+RM Commodity Traders,0.0,0,low,1.0
+RM Commodity Traders,0.0,0,low,1.0
+RM Commodity Traders,0.0,0,low,1.0
+RM Commodity Traders,0.0,0,low,1.0
+RM Commodity Traders,0.0,0,low,1.0
+RM Commodity Traders,0.0,0,low,1.0
+RM Commodity Traders,0.0,0,low,1.0
+RM Commodity Traders,0.0,0,low,1.0
+RM Commodity Traders,0.0085,0,low,0.983
+RM Commodity Traders,0.001,0,low,0.998
+RM Commodity Traders,0.0,0,low,1.0
+RM Commodity Traders,0.0,0,low,1.0
+RM Commodity Traders,0.001,0,low,0.998
+RM Commodity Traders,0.0,0,low,1.0
+RM Commodity Traders,0.0,0,low,1.0
+RM Commodity Traders,0.006,0,low,0.988
+RM Commodity Traders,0.1727497301760896,0,low,0.6545005396478207
+RM Commodity Traders,0.0,0,low,1.0
+RM Commodity Traders,0.013500000000000002,0,low,0.973
+RM Commodity Traders,0.06654761904761906,0,low,0.8669047619047618
+RM Commodity Traders,0.9759238317433582,1,high,0.9518476634867163
+Sehlwa Molapong Construction and Projects Pty Ltd,0.0,0,low,1.0
+Sehlwa Molapong Construction and Projects Pty Ltd,0.0,0,low,1.0
+Sehlwa Molapong Construction and Projects Pty Ltd,0.014583333333333332,0,low,0.9708333333333333
+Sehlwa Molapong Construction and Projects Pty Ltd,0.0,0,low,1.0
+Sehlwa Molapong Construction and Projects Pty Ltd,0.0,0,low,1.0
+Sehlwa Molapong Construction and Projects Pty Ltd,0.0,0,low,1.0
+Sehlwa Molapong Construction and Projects Pty Ltd,0.0,0,low,1.0
+Sehlwa Molapong Construction and Projects Pty Ltd,0.0,0,low,1.0
+Sehlwa Molapong Construction and Projects Pty Ltd,0.0,0,low,1.0
+Sehlwa Molapong Construction and Projects Pty Ltd,0.0,0,low,1.0
+Sehlwa Molapong Construction and Projects Pty Ltd,0.0,0,low,1.0
+Sehlwa Molapong Construction and Projects Pty Ltd,0.0,0,low,1.0
+Sehlwa Molapong Construction and Projects Pty Ltd,0.0,0,low,1.0
+Sehlwa Molapong Construction and Projects Pty Ltd,0.0,0,low,1.0
+Sehlwa Molapong Construction and Projects Pty Ltd,0.004934924078091107,0,low,0.9901301518438178
+Sehlwa Molapong Construction and Projects Pty Ltd,0.005934924078091106,0,low,0.9881301518438178
+Sehlwa Molapong Construction and Projects Pty Ltd,0.002,0,low,0.996
+Sehlwa Molapong Construction and Projects Pty Ltd,0.00875,0,low,0.9825
+Sehlwa Molapong Construction and Projects Pty Ltd,0.0,0,low,1.0
+Sehlwa Molapong Construction and Projects Pty Ltd,0.018166666666666668,0,low,0.9636666666666667
+Sehlwa Molapong Construction and Projects Pty Ltd,0.00375,0,low,0.9925
+Sehlwa Molapong Construction and Projects Pty Ltd,0.03332955807239618,0,low,0.9333408838552076
+Sehlwa Molapong Construction and Projects Pty Ltd,0.007916666666666666,0,low,0.9841666666666666
+Sehlwa Molapong Construction and Projects Pty Ltd,0.0,0,low,1.0
+Sehlwa Molapong Construction and Projects Pty Ltd,0.010714285714285714,0,low,0.9785714285714285
+Sehlwa Molapong Construction and Projects Pty Ltd,0.006666666666666666,0,low,0.9866666666666667
+Sehlwa Molapong Construction and Projects Pty Ltd,0.03183333333333334,0,low,0.9363333333333334
+Sehlwa Molapong Construction and Projects Pty Ltd,0.04185971400394477,0,low,0.9162805719921104
+Sehlwa Molapong Construction and Projects Pty Ltd,0.00625,0,low,0.9875
+Sehlwa Molapong Construction and Projects Pty Ltd,0.026500000000000003,0,low,0.947
+Sehlwa Molapong Construction and Projects Pty Ltd,0.03625,0,low,0.9275
+Sehlwa Molapong Construction and Projects Pty Ltd,0.015,0,low,0.97
+Sehlwa Molapong Construction and Projects Pty Ltd,0.04858333333333333,0,low,0.9028333333333334
+Sehlwa Molapong Construction and Projects Pty Ltd,0.7545870927318297,1,high,0.5091741854636593
+Skambe Mining PVT Ltd,0.0,0,low,1.0
+Skambe Mining PVT Ltd,0.0075,0,low,0.985
+Skambe Mining PVT Ltd,0.0,0,low,1.0
+Skambe Mining PVT Ltd,0.06440855160753477,0,low,0.8711828967849304
+Skambe Mining PVT Ltd,0.0,0,low,1.0
+Skambe Mining PVT Ltd,0.0,0,low,1.0
+Skambe Mining PVT Ltd,0.022818047337278102,0,low,0.9543639053254438
+Skambe Mining PVT Ltd,0.05115138067061143,0,low,0.8976972386587772
+Skambe Mining PVT Ltd,0.0,0,low,1.0
+Skambe Mining PVT Ltd,0.0,0,low,1.0
+Skambe Mining PVT Ltd,0.0,0,low,1.0
+Skambe Mining PVT Ltd,0.005,0,low,0.99
+Skambe Mining PVT Ltd,0.008,0,low,0.984
+Skambe Mining PVT Ltd,0.0,0,low,1.0
+Skambe Mining PVT Ltd,0.0,0,low,1.0
+Skambe Mining PVT Ltd,0.0,0,low,1.0
+Skambe Mining PVT Ltd,0.0,0,low,1.0
+Skambe Mining PVT Ltd,0.0,0,low,1.0
+Skambe Mining PVT Ltd,0.009833333333333335,0,low,0.9803333333333333
+Skambe Mining PVT Ltd,0.009666666666666665,0,low,0.9806666666666667
+Skambe Mining PVT Ltd,0.0,0,low,1.0
+Skambe Mining PVT Ltd,0.003333333333333333,0,low,0.9933333333333333
+Skambe Mining PVT Ltd,0.0,0,low,1.0
+Skambe Mining PVT Ltd,0.0,0,low,1.0
+Skambe Mining PVT Ltd,0.0,0,low,1.0
+Skambe Mining PVT Ltd,0.0,0,low,1.0
+Skambe Mining PVT Ltd,0.0,0,low,1.0
+Skambe Mining PVT Ltd,0.0025,0,low,0.995
+Skambe Mining PVT Ltd,0.0,0,low,1.0
+Skambe Mining PVT Ltd,0.0,0,low,1.0
+Skambe Mining PVT Ltd,0.0,0,low,1.0
+Skambe Mining PVT Ltd,0.0,0,low,1.0
+Skambe Mining PVT Ltd,0.0,0,low,1.0
+Skambe Mining PVT Ltd,0.0275,0,low,0.945
+Skambe Mining PVT Ltd,0.0,0,low,1.0
+Skambe Mining PVT Ltd,0.005,0,low,0.99
+Skambe Mining PVT Ltd,0.09446428571428571,0,low,0.8110714285714286
+Skambe Mining PVT Ltd,0.12883333333333336,0,low,0.7423333333333333
+Skambe Mining PVT Ltd,0.9077061706551537,1,high,0.8154123413103074
+Syntel Consultancy,0.01583333333333333,0,low,0.9683333333333334
+Syntel Consultancy,0.0,0,low,1.0
+Syntel Consultancy,0.0,0,low,1.0
+Syntel Consultancy,0.0,0,low,1.0
+Syntel Consultancy,0.0,0,low,1.0
+Syntel Consultancy,0.055809479842375324,0,low,0.8883810403152493
+Syntel Consultancy,0.00990138067061144,0,low,0.9801972386587772
+Syntel Consultancy,0.01,0,low,0.98
+Syntel Consultancy,0.0,0,low,1.0
+Syntel Consultancy,0.0,0,low,1.0
+Syntel Consultancy,0.0025,0,low,0.995
+Syntel Consultancy,0.0016666666666666666,0,low,0.9966666666666667
+Syntel Consultancy,0.024836304748702544,0,low,0.950327390502595
+Syntel Consultancy,0.0,0,low,1.0
+Syntel Consultancy,0.0,0,low,1.0
+Syntel Consultancy,0.001,0,low,0.998
+Syntel Consultancy,0.0,0,low,1.0
+Syntel Consultancy,0.0,0,low,1.0
+Syntel Consultancy,0.0,0,low,1.0
+Syntel Consultancy,0.0,0,low,1.0
+Syntel Consultancy,0.0,0,low,1.0
+Syntel Consultancy,0.0,0,low,1.0
+Syntel Consultancy,0.0075,0,low,0.985
+Syntel Consultancy,0.0,0,low,1.0
+Syntel Consultancy,0.0075,0,low,0.985
+Syntel Consultancy,0.0,0,low,1.0
+Syntel Consultancy,0.0,0,low,1.0
+Syntel Consultancy,0.0,0,low,1.0
+Syntel Consultancy,0.0,0,low,1.0
+Syntel Consultancy,0.0,0,low,1.0
+Syntel Consultancy,0.0,0,low,1.0
+Syntel Consultancy,0.0,0,low,1.0
+Syntel Consultancy,0.001,0,low,0.998
+Syntel Consultancy,0.0,0,low,1.0
+Syntel Consultancy,0.003666666666666667,0,low,0.9926666666666667
+Syntel Consultancy,0.04646428571428572,0,low,0.9070714285714285
+Syntel Consultancy,0.0,0,low,1.0
+Syntel Consultancy,0.04821428571428572,0,low,0.9035714285714286
+Syntel Consultancy,0.02616666666666667,0,low,0.9476666666666667
+Syntel Consultancy,0.9663464345469877,1,high,0.9326928690939753
+TUMM Enterprise,0.009464285714285713,0,low,0.9810714285714286
+TUMM Enterprise,0.0,0,low,1.0
+TUMM Enterprise,0.0,0,low,1.0
+TUMM Enterprise,0.011000000000000001,0,low,0.978
+TUMM Enterprise,0.0,0,low,1.0
+TUMM Enterprise,0.0,0,low,1.0
+TUMM Enterprise,0.005,0,low,0.99
+TUMM Enterprise,0.0,0,low,1.0
+TUMM Enterprise,0.0,0,low,1.0
+TUMM Enterprise,0.0,0,low,1.0
+TUMM Enterprise,0.001,0,low,0.998
+TUMM Enterprise,0.0,0,low,1.0
+TUMM Enterprise,0.0,0,low,1.0
+TUMM Enterprise,0.013333333333333332,0,low,0.9733333333333334
+TUMM Enterprise,0.004934924078091107,0,low,0.9901301518438178
+TUMM Enterprise,0.0016666666666666666,0,low,0.9966666666666667
+TUMM Enterprise,0.017666666666666667,0,low,0.9646666666666667
+TUMM Enterprise,0.0025,0,low,0.995
+TUMM Enterprise,0.027872807017543858,0,low,0.9442543859649123
+TUMM Enterprise,0.0,0,low,1.0
+TUMM Enterprise,0.0,0,low,1.0
+TUMM Enterprise,0.0,0,low,1.0
+TUMM Enterprise,0.0,0,low,1.0
+TUMM Enterprise,0.020416666666666666,0,low,0.9591666666666667
+TUMM Enterprise,0.0,0,low,1.0
+TUMM Enterprise,0.0,0,low,1.0
+TUMM Enterprise,0.0,0,low,1.0
+TUMM Enterprise,0.0,0,low,1.0
+TUMM Enterprise,0.001,0,low,0.998
+TUMM Enterprise,0.0,0,low,1.0
+TUMM Enterprise,0.0,0,low,1.0
+TUMM Enterprise,0.0,0,low,1.0
+TUMM Enterprise,0.04537280701754385,0,low,0.9092543859649123
+TUMM Enterprise,0.0,0,low,1.0
+TUMM Enterprise,0.0,0,low,1.0
+TUMM Enterprise,0.0025,0,low,0.995
+TUMM Enterprise,0.01,0,low,0.98
+TUMM Enterprise,0.9944477029190825,1,high,0.9888954058381649
+The African Rock Logistics Pty Ltd,0.023214285714285715,0,low,0.9535714285714285
+The African Rock Logistics Pty Ltd,0.0025,0,low,0.995
+The African Rock Logistics Pty Ltd,0.001,0,low,0.998
+The African Rock Logistics Pty Ltd,0.0032500000000000003,0,low,0.9935
+The African Rock Logistics Pty Ltd,0.001,0,low,0.998
+The African Rock Logistics Pty Ltd,0.0,0,low,1.0
+The African Rock Logistics Pty Ltd,0.00375,0,low,0.9925
+The African Rock Logistics Pty Ltd,0.0,0,low,1.0
+The African Rock Logistics Pty Ltd,0.027684079601990045,0,low,0.9446318407960199
+The African Rock Logistics Pty Ltd,0.0008333333333333333,0,low,0.9983333333333333
+The African Rock Logistics Pty Ltd,0.0025,0,low,0.995
+The African Rock Logistics Pty Ltd,0.006666666666666666,0,low,0.9866666666666667
+The African Rock Logistics Pty Ltd,0.0,0,low,1.0
+The African Rock Logistics Pty Ltd,0.0,0,low,1.0
+The African Rock Logistics Pty Ltd,0.0,0,low,1.0
+The African Rock Logistics Pty Ltd,0.0,0,low,1.0
+The African Rock Logistics Pty Ltd,0.0,0,low,1.0
+The African Rock Logistics Pty Ltd,0.008,0,low,0.984
+The African Rock Logistics Pty Ltd,0.0,0,low,1.0
+The African Rock Logistics Pty Ltd,0.0,0,low,1.0
+The African Rock Logistics Pty Ltd,0.0,0,low,1.0
+The African Rock Logistics Pty Ltd,0.0,0,low,1.0
+The African Rock Logistics Pty Ltd,0.0,0,low,1.0
+The African Rock Logistics Pty Ltd,0.0,0,low,1.0
+The African Rock Logistics Pty Ltd,0.0,0,low,1.0
+The African Rock Logistics Pty Ltd,0.0,0,low,1.0
+The African Rock Logistics Pty Ltd,0.0,0,low,1.0
+The African Rock Logistics Pty Ltd,0.0,0,low,1.0
+The African Rock Logistics Pty Ltd,0.0,0,low,1.0
+The African Rock Logistics Pty Ltd,0.0,0,low,1.0
+The African Rock Logistics Pty Ltd,0.0,0,low,1.0
+The African Rock Logistics Pty Ltd,0.0,0,low,1.0
+The African Rock Logistics Pty Ltd,0.0,0,low,1.0
+The African Rock Logistics Pty Ltd,0.0,0,low,1.0
+The African Rock Logistics Pty Ltd,0.0,0,low,1.0
+The African Rock Logistics Pty Ltd,0.011833333333333331,0,low,0.9763333333333334
+The African Rock Logistics Pty Ltd,0.05514247311827957,0,low,0.8897150537634408
+The African Rock Logistics Pty Ltd,0.0,0,low,1.0
+The African Rock Logistics Pty Ltd,0.0,0,low,1.0
+The African Rock Logistics Pty Ltd,0.04583333333333333,0,low,0.9083333333333333
+The African Rock Logistics Pty Ltd,0.8935505904629882,1,high,0.7871011809259765
+Wincome Paul Pty Ltd,0.011464285714285713,0,low,0.9770714285714286
+Wincome Paul Pty Ltd,0.025583333333333336,0,low,0.9488333333333333
+Wincome Paul Pty Ltd,0.0,0,low,1.0
+Wincome Paul Pty Ltd,0.0025,0,low,0.995
+Wincome Paul Pty Ltd,0.001,0,low,0.998
+Wincome Paul Pty Ltd,0.0,0,low,1.0
+Wincome Paul Pty Ltd,0.02333333333333333,0,low,0.9533333333333334
+Wincome Paul Pty Ltd,0.0,0,low,1.0
+Wincome Paul Pty Ltd,0.0,0,low,1.0
+Wincome Paul Pty Ltd,0.0075,0,low,0.985
+Wincome Paul Pty Ltd,0.0,0,low,1.0
+Wincome Paul Pty Ltd,0.0,0,low,1.0
+Wincome Paul Pty Ltd,0.0,0,low,1.0
+Wincome Paul Pty Ltd,0.0,0,low,1.0
+Wincome Paul Pty Ltd,0.0,0,low,1.0
+Wincome Paul Pty Ltd,0.0,0,low,1.0
+Wincome Paul Pty Ltd,0.0,0,low,1.0
+Wincome Paul Pty Ltd,0.0,0,low,1.0
+Wincome Paul Pty Ltd,0.0,0,low,1.0
+Wincome Paul Pty Ltd,0.0,0,low,1.0
+Wincome Paul Pty Ltd,0.0,0,low,1.0
+Wincome Paul Pty Ltd,0.0,0,low,1.0
+Wincome Paul Pty Ltd,0.0,0,low,1.0
+Wincome Paul Pty Ltd,0.0,0,low,1.0
+Wincome Paul Pty Ltd,0.0025,0,low,0.995
+Wincome Paul Pty Ltd,0.0,0,low,1.0
+Wincome Paul Pty Ltd,0.0,0,low,1.0
+Wincome Paul Pty Ltd,0.0,0,low,1.0
+Wincome Paul Pty Ltd,0.0,0,low,1.0
+Wincome Paul Pty Ltd,0.0,0,low,1.0
+Wincome Paul Pty Ltd,0.0,0,low,1.0
+Wincome Paul Pty Ltd,0.006666666666666666,0,low,0.9866666666666667
+Wincome Paul Pty Ltd,0.001,0,low,0.998
+Wincome Paul Pty Ltd,0.00475,0,low,0.9905
+Wincome Paul Pty Ltd,0.0,0,low,1.0
+Wincome Paul Pty Ltd,0.0,0,low,1.0
+Wincome Paul Pty Ltd,0.04663095238095238,0,low,0.9067380952380952
+Wincome Paul Pty Ltd,0.12694304733727807,0,low,0.7461139053254439
+Wincome Paul Pty Ltd,0.0761849240780911,0,low,0.8476301518438178
+Wincome Paul Pty Ltd,0.9366914650587971,1,high,0.8733829301175942

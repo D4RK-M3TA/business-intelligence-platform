@@ -1,0 +1,5 @@
+# Database synchronization service requirements
+watchdog>=3.0.0
+psutil>=5.9.0
+sqlite3  # Built-in with Python
+django>=4.2.0

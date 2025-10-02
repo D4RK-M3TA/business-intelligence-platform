@@ -1,0 +1,814 @@
+import React, { useState, useEffect } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { toast } from 'react-hot-toast';
+import { Card, Button, Loading, Modal } from '../components/common';
+import Input from '../components/common/Input';
+import {
+  UserIcon,
+  Cog6ToothIcon,
+  BellIcon,
+  ShieldCheckIcon,
+  CircleStackIcon,
+  PaintBrushIcon,
+  GlobeAltIcon,
+  KeyIcon,
+  EyeIcon,
+  EyeSlashIcon,
+  TrashIcon,
+  PlusIcon,
+  CheckCircleIcon,
+  ExclamationTriangleIcon
+} from '@heroicons/react/24/outline';
+
+const Settings = () => {
+  const dispatch = useDispatch();
+  const { user } = useSelector((state) => state.auth);
+  
+  const [activeTab, setActiveTab] = useState('profile');
+  const [loading, setLoading] = useState(false);
+  const [showPasswordModal, setShowPasswordModal] = useState(false);
+  const [show2FAModal, setShow2FAModal] = useState(false);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [passwordVisible, setPasswordVisible] = useState(false);
+  const [formData, setFormData] = useState({
+    firstName: user?.firstName || 'John',
+    lastName: user?.lastName || 'Doe',
+    email: user?.email || 'john.doe@company.com',
+    phone: '+1 (555) 123-4567',
+    department: 'Engineering',
+    role: 'Senior Developer',
+    timezone: 'America/New_York',
+    language: 'en',
+    theme: 'light',
+    emailNotifications: true,
+    pushNotifications: true,
+    smsNotifications: false,
+    weeklyReports: true,
+    monthlyReports: true,
+    alertsEnabled: true,
+    twoFactorEnabled: false
+  });
+
+  const tabs = [
+    { id: 'profile', label: 'Profile', icon: UserIcon },
+    { id: 'preferences', label: 'Preferences', icon: Cog6ToothIcon },
+    { id: 'notifications', label: 'Notifications', icon: BellIcon },
+    { id: 'security', label: 'Security', icon: ShieldCheckIcon },
+    { id: 'integrations', label: 'Integrations', icon: CircleStackIcon },
+    { id: 'appearance', label: 'Appearance', icon: PaintBrushIcon }
+  ];
+
+  const handleInputChange = (field, value) => {
+    setFormData(prev => ({
+      ...prev,
+      [field]: value
+    }));
+  };
+
+  const handleSaveProfile = async () => {
+    setLoading(true);
+    // Simulate API call
+    setTimeout(() => {
+      setLoading(false);
+      toast.success('Profile updated successfully');
+    }, 1000);
+  };
+
+  const handleSavePreferences = async () => {
+    setLoading(true);
+    // Simulate API call
+    setTimeout(() => {
+      setLoading(false);
+      toast.success('Preferences saved successfully');
+    }, 1000);
+  };
+
+  const handleSaveNotifications = async () => {
+    setLoading(true);
+    // Simulate API call
+    setTimeout(() => {
+      setLoading(false);
+      toast.success('Notification settings updated');
+    }, 1000);
+  };
+
+  const handleChangePassword = async () => {
+    setLoading(true);
+    // Simulate API call
+    setTimeout(() => {
+      setLoading(false);
+      setShowPasswordModal(false);
+      toast.success('Password changed successfully');
+    }, 1000);
+  };
+
+  const handleEnable2FA = async () => {
+    setLoading(true);
+    // Simulate API call
+    setTimeout(() => {
+      setLoading(false);
+      setShow2FAModal(false);
+      setFormData(prev => ({ ...prev, twoFactorEnabled: true }));
+      toast.success('Two-factor authentication enabled');
+    }, 1000);
+  };
+
+  const handleDisable2FA = async () => {
+    setLoading(true);
+    // Simulate API call
+    setTimeout(() => {
+      setLoading(false);
+      setFormData(prev => ({ ...prev, twoFactorEnabled: false }));
+      toast.success('Two-factor authentication disabled');
+    }, 1000);
+  };
+
+  const handleDeleteAccount = async () => {
+    setLoading(true);
+    // Simulate API call
+    setTimeout(() => {
+      setLoading(false);
+      setShowDeleteModal(false);
+      toast.success('Account deletion request submitted');
+    }, 1000);
+  };
+
+  const handleTestConnection = (integration) => {
+    toast.success(`Testing connection to ${integration}...`);
+  };
+
+  const handleConnectIntegration = (integration) => {
+    toast.success(`Connecting to ${integration}...`);
+  };
+
+  const handleDisconnectIntegration = (integration) => {
+    toast.success(`Disconnected from ${integration}`);
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="text-2xl font-bold text-gray-900">Settings</h1>
+          <p className="mt-1 text-sm text-gray-500">
+            Manage your account settings and preferences
+          </p>
+        </div>
+      </div>
+
+      <div className="flex flex-col lg:flex-row gap-6">
+        {/* Sidebar */}
+        <div className="lg:w-64">
+          <Card className="p-4">
+            <nav className="space-y-1">
+              {tabs.map((tab) => (
+                <button
+                  key={tab.id}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`w-full flex items-center px-3 py-2 text-sm font-medium rounded-md ${
+                    activeTab === tab.id
+                      ? 'bg-blue-100 text-blue-700'
+                      : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
+                  }`}
+                >
+                  <tab.icon className="h-5 w-5 mr-3" />
+                  {tab.label}
+                </button>
+              ))}
+            </nav>
+          </Card>
+        </div>
+
+        {/* Main Content */}
+        <div className="flex-1">
+          {activeTab === 'profile' && (
+            <Card className="p-6">
+              <div className="mb-6">
+                <h3 className="text-lg font-semibold text-gray-900">Profile Information</h3>
+                <p className="text-sm text-gray-500">Update your personal information and contact details</p>
+              </div>
+
+              <div className="space-y-6">
+                {/* Profile Picture */}
+                <div className="flex items-center space-x-6">
+                  <div className="h-20 w-20 rounded-full bg-gray-300 flex items-center justify-center">
+                    <UserIcon className="h-10 w-10 text-gray-600" />
+                  </div>
+                  <div>
+                    <Button variant="outline" size="sm">
+                      Change Photo
+                    </Button>
+                    <p className="text-xs text-gray-500 mt-1">JPG, GIF or PNG. 1MB max.</p>
+                  </div>
+                </div>
+
+                {/* Personal Information */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      First Name
+                    </label>
+                    <Input
+                      value={formData.firstName}
+                      onChange={(e) => handleInputChange('firstName', e.target.value)}
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Last Name
+                    </label>
+                    <Input
+                      value={formData.lastName}
+                      onChange={(e) => handleInputChange('lastName', e.target.value)}
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Email Address
+                    </label>
+                    <Input
+                      type="email"
+                      value={formData.email}
+                      onChange={(e) => handleInputChange('email', e.target.value)}
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Phone Number
+                    </label>
+                    <Input
+                      value={formData.phone}
+                      onChange={(e) => handleInputChange('phone', e.target.value)}
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Department
+                    </label>
+                    <select
+                      value={formData.department}
+                      onChange={(e) => handleInputChange('department', e.target.value)}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    >
+                      <option>Engineering</option>
+                      <option>Marketing</option>
+                      <option>Sales</option>
+                      <option>Finance</option>
+                      <option>HR</option>
+                      <option>Operations</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Role
+                    </label>
+                    <Input
+                      value={formData.role}
+                      onChange={(e) => handleInputChange('role', e.target.value)}
+                    />
+                  </div>
+                </div>
+
+                <div className="flex justify-end">
+                  <Button
+                    variant="primary"
+                    onClick={handleSaveProfile}
+                    loading={loading}
+                  >
+                    Save Changes
+                  </Button>
+                </div>
+              </div>
+            </Card>
+          )}
+
+          {activeTab === 'preferences' && (
+            <Card className="p-6">
+              <div className="mb-6">
+                <h3 className="text-lg font-semibold text-gray-900">Preferences</h3>
+                <p className="text-sm text-gray-500">Customize your application experience</p>
+              </div>
+
+              <div className="space-y-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Timezone
+                    </label>
+                    <select
+                      value={formData.timezone}
+                      onChange={(e) => handleInputChange('timezone', e.target.value)}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    >
+                      <option value="America/New_York">Eastern Time (ET)</option>
+                      <option value="America/Chicago">Central Time (CT)</option>
+                      <option value="America/Denver">Mountain Time (MT)</option>
+                      <option value="America/Los_Angeles">Pacific Time (PT)</option>
+                      <option value="UTC">UTC</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Language
+                    </label>
+                    <select
+                      value={formData.language}
+                      onChange={(e) => handleInputChange('language', e.target.value)}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    >
+                      <option value="en">English</option>
+                      <option value="es">Spanish</option>
+                      <option value="fr">French</option>
+                      <option value="de">German</option>
+                      <option value="zh">Chinese</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <h4 className="text-sm font-medium text-gray-900 mb-4">Report Preferences</h4>
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="text-sm font-medium text-gray-900">Weekly Reports</p>
+                        <p className="text-sm text-gray-500">Receive weekly performance summaries</p>
+                      </div>
+                      <input
+                        type="checkbox"
+                        checked={formData.weeklyReports}
+                        onChange={(e) => handleInputChange('weeklyReports', e.target.checked)}
+                        className="h-4 w-4 text-blue-600"
+                      />
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="text-sm font-medium text-gray-900">Monthly Reports</p>
+                        <p className="text-sm text-gray-500">Receive monthly analytics reports</p>
+                      </div>
+                      <input
+                        type="checkbox"
+                        checked={formData.monthlyReports}
+                        onChange={(e) => handleInputChange('monthlyReports', e.target.checked)}
+                        className="h-4 w-4 text-blue-600"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex justify-end">
+                  <Button
+                    variant="primary"
+                    onClick={handleSavePreferences}
+                    loading={loading}
+                  >
+                    Save Preferences
+                  </Button>
+                </div>
+              </div>
+            </Card>
+          )}
+
+          {activeTab === 'notifications' && (
+            <Card className="p-6">
+              <div className="mb-6">
+                <h3 className="text-lg font-semibold text-gray-900">Notification Settings</h3>
+                <p className="text-sm text-gray-500">Choose how you want to be notified</p>
+              </div>
+
+              <div className="space-y-6">
+                <div>
+                  <h4 className="text-sm font-medium text-gray-900 mb-4">Notification Channels</h4>
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="text-sm font-medium text-gray-900">Email Notifications</p>
+                        <p className="text-sm text-gray-500">Receive notifications via email</p>
+                      </div>
+                      <input
+                        type="checkbox"
+                        checked={formData.emailNotifications}
+                        onChange={(e) => handleInputChange('emailNotifications', e.target.checked)}
+                        className="h-4 w-4 text-blue-600"
+                      />
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="text-sm font-medium text-gray-900">Push Notifications</p>
+                        <p className="text-sm text-gray-500">Receive browser push notifications</p>
+                      </div>
+                      <input
+                        type="checkbox"
+                        checked={formData.pushNotifications}
+                        onChange={(e) => handleInputChange('pushNotifications', e.target.checked)}
+                        className="h-4 w-4 text-blue-600"
+                      />
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="text-sm font-medium text-gray-900">SMS Notifications</p>
+                        <p className="text-sm text-gray-500">Receive critical alerts via SMS</p>
+                      </div>
+                      <input
+                        type="checkbox"
+                        checked={formData.smsNotifications}
+                        onChange={(e) => handleInputChange('smsNotifications', e.target.checked)}
+                        className="h-4 w-4 text-blue-600"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <h4 className="text-sm font-medium text-gray-900 mb-4">Alert Types</h4>
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="text-sm font-medium text-gray-900">System Alerts</p>
+                        <p className="text-sm text-gray-500">Server and system status alerts</p>
+                      </div>
+                      <input
+                        type="checkbox"
+                        checked={formData.alertsEnabled}
+                        onChange={(e) => handleInputChange('alertsEnabled', e.target.checked)}
+                        className="h-4 w-4 text-blue-600"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex justify-end">
+                  <Button
+                    variant="primary"
+                    onClick={handleSaveNotifications}
+                    loading={loading}
+                  >
+                    Save Settings
+                  </Button>
+                </div>
+              </div>
+            </Card>
+          )}
+
+          {activeTab === 'security' && (
+            <Card className="p-6">
+              <div className="mb-6">
+                <h3 className="text-lg font-semibold text-gray-900">Security Settings</h3>
+                <p className="text-sm text-gray-500">Manage your account security and authentication</p>
+              </div>
+
+              <div className="space-y-6">
+                {/* Password */}
+                <div className="border-b border-gray-200 pb-6">
+                  <h4 className="text-sm font-medium text-gray-900 mb-4">Password</h4>
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-sm text-gray-900">Change your password</p>
+                      <p className="text-sm text-gray-500">Last changed 30 days ago</p>
+                    </div>
+                    <Button
+                      variant="outline"
+                      onClick={() => setShowPasswordModal(true)}
+                    >
+                      Change Password
+                    </Button>
+                  </div>
+                </div>
+
+                {/* Two-Factor Authentication */}
+                <div className="border-b border-gray-200 pb-6">
+                  <h4 className="text-sm font-medium text-gray-900 mb-4">Two-Factor Authentication</h4>
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-sm text-gray-900">
+                        {formData.twoFactorEnabled ? 'Two-factor authentication is enabled' : 'Add an extra layer of security'}
+                      </p>
+                      <p className="text-sm text-gray-500">
+                        {formData.twoFactorEnabled 
+                          ? 'Your account is protected with 2FA' 
+                          : 'Use an authenticator app to generate verification codes'
+                        }
+                      </p>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      {formData.twoFactorEnabled && (
+                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                          <CheckCircleIcon className="w-3 h-3 mr-1" />
+                          Enabled
+                        </span>
+                      )}
+                      <Button
+                        variant={formData.twoFactorEnabled ? "outline" : "primary"}
+                        onClick={formData.twoFactorEnabled ? handleDisable2FA : () => setShow2FAModal(true)}
+                        loading={loading}
+                      >
+                        {formData.twoFactorEnabled ? 'Disable' : 'Enable'} 2FA
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Active Sessions */}
+                <div className="border-b border-gray-200 pb-6">
+                  <h4 className="text-sm font-medium text-gray-900 mb-4">Active Sessions</h4>
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                      <div>
+                        <p className="text-sm font-medium text-gray-900">Current Session</p>
+                        <p className="text-sm text-gray-500">Chrome on Windows • New York, NY</p>
+                      </div>
+                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                        Active
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                      <div>
+                        <p className="text-sm font-medium text-gray-900">Mobile App</p>
+                        <p className="text-sm text-gray-500">iPhone • Last active 2 hours ago</p>
+                      </div>
+                      <Button variant="ghost" size="sm">
+                        Revoke
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Danger Zone */}
+                <div>
+                  <h4 className="text-sm font-medium text-red-900 mb-4">Danger Zone</h4>
+                  <div className="border border-red-200 rounded-lg p-4">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="text-sm font-medium text-red-900">Delete Account</p>
+                        <p className="text-sm text-red-600">Permanently delete your account and all data</p>
+                      </div>
+                      <Button
+                        variant="outline"
+                        onClick={() => setShowDeleteModal(true)}
+                        className="border-red-300 text-red-700 hover:bg-red-50"
+                      >
+                        Delete Account
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </Card>
+          )}
+
+          {activeTab === 'integrations' && (
+            <Card className="p-6">
+              <div className="mb-6">
+                <h3 className="text-lg font-semibold text-gray-900">Integrations</h3>
+                <p className="text-sm text-gray-500">Connect with external services and tools</p>
+              </div>
+
+              <div className="space-y-6">
+                {/* Connected Integrations */}
+                <div>
+                  <h4 className="text-sm font-medium text-gray-900 mb-4">Connected Services</h4>
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between p-4 border border-gray-200 rounded-lg">
+                      <div className="flex items-center space-x-3">
+                        <div className="h-10 w-10 bg-blue-100 rounded-lg flex items-center justify-center">
+                          <CircleStackIcon className="h-6 w-6 text-blue-600" />
+                        </div>
+                        <div>
+                          <p className="text-sm font-medium text-gray-900">PostgreSQL Database</p>
+                          <p className="text-sm text-gray-500">Connected • Last sync: 5 minutes ago</p>
+                        </div>
+                      </div>
+                      <div className="flex space-x-2">
+                        <Button variant="ghost" size="sm" onClick={() => handleTestConnection('PostgreSQL')}>
+                          Test
+                        </Button>
+                        <Button variant="ghost" size="sm" onClick={() => handleDisconnectIntegration('PostgreSQL')}>
+                          Disconnect
+                        </Button>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between p-4 border border-gray-200 rounded-lg">
+                      <div className="flex items-center space-x-3">
+                        <div className="h-10 w-10 bg-green-100 rounded-lg flex items-center justify-center">
+                          <GlobeAltIcon className="h-6 w-6 text-green-600" />
+                        </div>
+                        <div>
+                          <p className="text-sm font-medium text-gray-900">Slack Workspace</p>
+                          <p className="text-sm text-gray-500">Connected • Notifications enabled</p>
+                        </div>
+                      </div>
+                      <div className="flex space-x-2">
+                        <Button variant="ghost" size="sm" onClick={() => handleTestConnection('Slack')}>
+                          Test
+                        </Button>
+                        <Button variant="ghost" size="sm" onClick={() => handleDisconnectIntegration('Slack')}>
+                          Disconnect
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Available Integrations */}
+                <div>
+                  <h4 className="text-sm font-medium text-gray-900 mb-4">Available Integrations</h4>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="p-4 border border-gray-200 rounded-lg">
+                      <div className="flex items-center space-x-3 mb-3">
+                        <div className="h-10 w-10 bg-purple-100 rounded-lg flex items-center justify-center">
+                          <CircleStackIcon className="h-6 w-6 text-purple-600" />
+                        </div>
+                        <div>
+                          <p className="text-sm font-medium text-gray-900">Microsoft Teams</p>
+                          <p className="text-sm text-gray-500">Team collaboration</p>
+                        </div>
+                      </div>
+                      <Button variant="outline" size="sm" onClick={() => handleConnectIntegration('Microsoft Teams')}>
+                        Connect
+                      </Button>
+                    </div>
+
+                    <div className="p-4 border border-gray-200 rounded-lg">
+                      <div className="flex items-center space-x-3 mb-3">
+                        <div className="h-10 w-10 bg-orange-100 rounded-lg flex items-center justify-center">
+                          <CircleStackIcon className="h-6 w-6 text-orange-600" />
+                        </div>
+                        <div>
+                          <p className="text-sm font-medium text-gray-900">Google Analytics</p>
+                          <p className="text-sm text-gray-500">Web analytics</p>
+                        </div>
+                      </div>
+                      <Button variant="outline" size="sm" onClick={() => handleConnectIntegration('Google Analytics')}>
+                        Connect
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </Card>
+          )}
+
+          {activeTab === 'appearance' && (
+            <Card className="p-6">
+              <div className="mb-6">
+                <h3 className="text-lg font-semibold text-gray-900">Appearance</h3>
+                <p className="text-sm text-gray-500">Customize the look and feel of your dashboard</p>
+              </div>
+
+              <div className="space-y-6">
+                <div>
+                  <h4 className="text-sm font-medium text-gray-900 mb-4">Theme</h4>
+                  <div className="grid grid-cols-3 gap-4">
+                    <div
+                      className={`p-4 border-2 rounded-lg cursor-pointer ${
+                        formData.theme === 'light' ? 'border-blue-500' : 'border-gray-200'
+                      }`}
+                      onClick={() => handleInputChange('theme', 'light')}
+                    >
+                      <div className="h-16 bg-white border border-gray-200 rounded mb-2"></div>
+                      <p className="text-sm font-medium text-center">Light</p>
+                    </div>
+                    <div
+                      className={`p-4 border-2 rounded-lg cursor-pointer ${
+                        formData.theme === 'dark' ? 'border-blue-500' : 'border-gray-200'
+                      }`}
+                      onClick={() => handleInputChange('theme', 'dark')}
+                    >
+                      <div className="h-16 bg-gray-800 border border-gray-600 rounded mb-2"></div>
+                      <p className="text-sm font-medium text-center">Dark</p>
+                    </div>
+                    <div
+                      className={`p-4 border-2 rounded-lg cursor-pointer ${
+                        formData.theme === 'auto' ? 'border-blue-500' : 'border-gray-200'
+                      }`}
+                      onClick={() => handleInputChange('theme', 'auto')}
+                    >
+                      <div className="h-16 bg-gradient-to-r from-white to-gray-800 border border-gray-200 rounded mb-2"></div>
+                      <p className="text-sm font-medium text-center">Auto</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex justify-end">
+                  <Button variant="primary">
+                    Save Appearance
+                  </Button>
+                </div>
+              </div>
+            </Card>
+          )}
+        </div>
+      </div>
+
+      {/* Change Password Modal */}
+      <Modal
+        isOpen={showPasswordModal}
+        onClose={() => setShowPasswordModal(false)}
+        title="Change Password"
+        size="md"
+      >
+        <div className="space-y-4">
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Current Password
+            </label>
+            <Input type="password" placeholder="Enter current password" />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              New Password
+            </label>
+            <Input type="password" placeholder="Enter new password" />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Confirm New Password
+            </label>
+            <Input type="password" placeholder="Confirm new password" />
+          </div>
+          <div className="flex justify-end space-x-3">
+            <Button variant="outline" onClick={() => setShowPasswordModal(false)}>
+              Cancel
+            </Button>
+            <Button variant="primary" onClick={handleChangePassword} loading={loading}>
+              Change Password
+            </Button>
+          </div>
+        </div>
+      </Modal>
+
+      {/* Enable 2FA Modal */}
+      <Modal
+        isOpen={show2FAModal}
+        onClose={() => setShow2FAModal(false)}
+        title="Enable Two-Factor Authentication"
+        size="md"
+      >
+        <div className="space-y-4">
+          <div className="text-center">
+            <div className="h-32 w-32 bg-gray-200 mx-auto mb-4 rounded-lg flex items-center justify-center">
+              <p className="text-sm text-gray-500">QR Code</p>
+            </div>
+            <p className="text-sm text-gray-600">
+              Scan this QR code with your authenticator app
+            </p>
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Verification Code
+            </label>
+            <Input placeholder="Enter 6-digit code" />
+          </div>
+          <div className="flex justify-end space-x-3">
+            <Button variant="outline" onClick={() => setShow2FAModal(false)}>
+              Cancel
+            </Button>
+            <Button variant="primary" onClick={handleEnable2FA} loading={loading}>
+              Enable 2FA
+            </Button>
+          </div>
+        </div>
+      </Modal>
+
+      {/* Delete Account Modal */}
+      <Modal
+        isOpen={showDeleteModal}
+        onClose={() => setShowDeleteModal(false)}
+        title="Delete Account"
+        size="md"
+      >
+        <div className="space-y-4">
+          <div className="flex items-center space-x-3 p-4 bg-red-50 rounded-lg">
+            <ExclamationTriangleIcon className="h-6 w-6 text-red-600" />
+            <div>
+              <p className="text-sm font-medium text-red-800">This action cannot be undone</p>
+              <p className="text-sm text-red-600">All your data will be permanently deleted</p>
+            </div>
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Type "DELETE" to confirm
+            </label>
+            <Input placeholder="DELETE" />
+          </div>
+          <div className="flex justify-end space-x-3">
+            <Button variant="outline" onClick={() => setShowDeleteModal(false)}>
+              Cancel
+            </Button>
+            <Button
+              variant="primary"
+              onClick={handleDeleteAccount}
+              loading={loading}
+              className="bg-red-600 hover:bg-red-700"
+            >
+              Delete Account
+            </Button>
+          </div>
+        </div>
+      </Modal>
+    </div>
+  );
+};
+
+export default Settings;

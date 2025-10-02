@@ -1,0 +1,48 @@
+{
+  "feature_columns": [
+    "days_since_last_purchase",
+    "orders_last_30d",
+    "orders_last_90d",
+    "orders_last_180d",
+    "revenue_last_30d",
+    "revenue_last_90d",
+    "avg_order_value_30d",
+    "avg_order_value_90d",
+    "volume_last_30d",
+    "volume_last_90d",
+    "avg_volume_per_order_30d",
+    "avg_volume_per_order_90d",
+    "pct_change_volume_30d_vs_90d",
+    "pct_change_revenue_30d_vs_90d",
+    "avg_price_per_kg_30d",
+    "avg_price_per_kg_90d",
+    "avg_cost_per_kg_30d",
+    "avg_cost_per_kg_90d",
+    "avg_margin_per_kg_30d",
+    "avg_margin_per_kg_90d",
+    "total_profit_30d",
+    "total_profit_90d",
+    "avg_profit_per_order_30d",
+    "avg_profit_per_order_90d",
+    "material_diversity",
+    "month",
+    "quarter",
+    "day_of_week",
+    "volume_volatility",
+    "price_volatility",
+    "customer_tenure_days",
+    "preferred_material_encoded"
+  ],
+  "label_encoders": {
+    "preferred_material": {
+      "classes": [
+        "Crushed",
+        "Tailings",
+        "Uncrushed",
+        "Unknown"
+      ]
+    }
+  },
+  "model_version": "churn_rf_v1.0",
+  "training_date": "2025-08-31T21:24:09.873516"
+}

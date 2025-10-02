@@ -1,0 +1,21 @@
+{
+  "execution_date": "2025-08-31T21:24:52.244205",
+  "model_version": "churn_rf_v1.0",
+  "model_performance": {
+    "auc_score": 0.5,
+    "cv_auc_mean": NaN,
+    "cv_auc_std": NaN
+  },
+  "predictions_summary": {
+    "total_customers": 13,
+    "high_risk_count": 13,
+    "medium_risk_count": 0,
+    "low_risk_count": 0
+  },
+  "business_impact": {
+    "total_retention_cost": 315000,
+    "expected_recovered_revenue": 1980000,
+    "total_roi": 1665000,
+    "roi_percentage": 528.5714285714286
+  }
+}

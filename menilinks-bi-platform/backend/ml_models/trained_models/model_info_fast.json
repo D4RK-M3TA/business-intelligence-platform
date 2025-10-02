@@ -1,0 +1,73 @@
+{
+  "feature_names_profit": [
+    "Sale_Price_per_KG",
+    "Cost_Price_per_KG",
+    "Quantity_KG",
+    "Labor_Expense",
+    "Utilities_Expense",
+    "Maintenance_Expense",
+    "Chemicals_Expense",
+    "Admin_Expense",
+    "Total_Expense",
+    "Revenue",
+    "Gross_Profit",
+    "Direct_Cost",
+    "Chrome_Ore_Price_ZAR_per_tonne",
+    "Profit_Margin",
+    "Cost_Margin",
+    "Price_Ratio",
+    "Chrome_Price_Ratio",
+    "Project_Duration_mean",
+    "Project_Cost_mean",
+    "Project_Load_mean",
+    "Customer_Net_Profit_mean",
+    "Customer_Revenue_mean",
+    "Material_Net_Profit_mean",
+    "Material_Sale_Price_mean"
+  ],
+  "feature_names_duration": [
+    "Quantity_KG",
+    "Sale_Price_per_KG",
+    "Cost_Price_per_KG",
+    "Labor_Expense",
+    "Utilities_Expense",
+    "Maintenance_Expense",
+    "Chemicals_Expense",
+    "Admin_Expense",
+    "Total_Expense",
+    "Chrome_Ore_Price_ZAR_per_tonne",
+    "Project_Duration_mean",
+    "Project_Cost_mean",
+    "Project_Load_mean",
+    "Customer_Net_Profit_mean",
+    "Customer_Revenue_mean",
+    "Material_Net_Profit_mean",
+    "Material_Sale_Price_mean"
+  ],
+  "profit_metrics": {
+    "r2_score": 0.9991597834255923,
+    "mse": 40775585751.64222,
+    "rmse": 201929.65545368075,
+    "mae": 39840.58128395427,
+    "best_params": {
+      "random_state": 42,
+      "n_estimators": 100,
+      "min_samples_split": 2,
+      "min_samples_leaf": 1,
+      "max_depth": 20
+    }
+  },
+  "duration_metrics": {
+    "r2_score": 0.8820991621325335,
+    "mse": 1.1269207295824064,
+    "rmse": 1.0615652262496198,
+    "mae": 0.8525705782160872,
+    "best_params": {
+      "random_state": 42,
+      "n_estimators": 100,
+      "min_samples_split": 2,
+      "min_samples_leaf": 2,
+      "max_depth": 20
+    }
+  }
+}

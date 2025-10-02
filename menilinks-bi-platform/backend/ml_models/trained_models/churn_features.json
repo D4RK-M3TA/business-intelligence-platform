@@ -1,0 +1,193 @@
+{
+  "feature_columns": [
+    "total_quantity",
+    "total_revenue",
+    "total_direct_cost",
+    "total_gross_profit",
+    "total_expense",
+    "total_net_profit",
+    "avg_sale_price",
+    "avg_cost_price",
+    "num_txns",
+    "pct_crushed",
+    "pct_tailings",
+    "pct_uncrushed",
+    "trailing3_avg_qty",
+    "year",
+    "month",
+    "quarter",
+    "revenue_lag1",
+    "revenue_lag2",
+    "revenue_lag3",
+    "quantity_lag1",
+    "quantity_lag2",
+    "quantity_lag3",
+    "profit_lag1",
+    "profit_lag2",
+    "revenue_ma3",
+    "revenue_ma6",
+    "quantity_ma3",
+    "quantity_ma6",
+    "revenue_trend",
+    "quantity_trend",
+    "revenue_volatility",
+    "quantity_volatility",
+    "profit_margin",
+    "cost_ratio",
+    "efficiency",
+    "is_quarter_end",
+    "is_year_end"
+  ],
+  "feature_importance": [
+    {
+      "feature": "year",
+      "importance": 0.14432587470509792
+    },
+    {
+      "feature": "total_expense",
+      "importance": 0.1360388830599073
+    },
+    {
+      "feature": "total_direct_cost",
+      "importance": 0.09457519843318302
+    },
+    {
+      "feature": "total_quantity",
+      "importance": 0.06995670554174593
+    },
+    {
+      "feature": "total_revenue",
+      "importance": 0.06524753165599788
+    },
+    {
+      "feature": "quantity_trend",
+      "importance": 0.05910107471732888
+    },
+    {
+      "feature": "trailing3_avg_qty",
+      "importance": 0.05507585001172338
+    },
+    {
+      "feature": "revenue_ma6",
+      "importance": 0.050696142051858996
+    },
+    {
+      "feature": "quantity_ma3",
+      "importance": 0.030996858615720047
+    },
+    {
+      "feature": "quantity_lag1",
+      "importance": 0.028038268500923058
+    },
+    {
+      "feature": "revenue_trend",
+      "importance": 0.025418546734110783
+    },
+    {
+      "feature": "revenue_lag1",
+      "importance": 0.022568044066954913
+    },
+    {
+      "feature": "quantity_lag3",
+      "importance": 0.021462192436498266
+    },
+    {
+      "feature": "num_txns",
+      "importance": 0.019223303272786433
+    },
+    {
+      "feature": "revenue_ma3",
+      "importance": 0.018101566571195733
+    },
+    {
+      "feature": "revenue_lag3",
+      "importance": 0.016062697932146392
+    },
+    {
+      "feature": "efficiency",
+      "importance": 0.01489055909698934
+    },
+    {
+      "feature": "total_net_profit",
+      "importance": 0.014723605129526451
+    },
+    {
+      "feature": "avg_sale_price",
+      "importance": 0.012997714189421377
+    },
+    {
+      "feature": "quarter",
+      "importance": 0.012964100254435874
+    },
+    {
+      "feature": "profit_lag2",
+      "importance": 0.012225649832994083
+    },
+    {
+      "feature": "revenue_volatility",
+      "importance": 0.009328509468244338
+    },
+    {
+      "feature": "pct_crushed",
+      "importance": 0.00788805205931148
+    },
+    {
+      "feature": "quantity_volatility",
+      "importance": 0.007484406292413076
+    },
+    {
+      "feature": "quantity_ma6",
+      "importance": 0.007372896250517495
+    },
+    {
+      "feature": "profit_lag1",
+      "importance": 0.006883563539323063
+    },
+    {
+      "feature": "quantity_lag2",
+      "importance": 0.0052034864929252946
+    },
+    {
+      "feature": "pct_uncrushed",
+      "importance": 0.0047081851319653685
+    },
+    {
+      "feature": "cost_ratio",
+      "importance": 0.004590621962952616
+    },
+    {
+      "feature": "profit_margin",
+      "importance": 0.004550688623257302
+    },
+    {
+      "feature": "revenue_lag2",
+      "importance": 0.0042617709145718425
+    },
+    {
+      "feature": "month",
+      "importance": 0.0040784274394599284
+    },
+    {
+      "feature": "total_gross_profit",
+      "importance": 0.003830435513199066
+    },
+    {
+      "feature": "avg_cost_price",
+      "importance": 0.0036702515678824314
+    },
+    {
+      "feature": "pct_tailings",
+      "importance": 0.0007810488534071808
+    },
+    {
+      "feature": "is_year_end",
+      "importance": 0.0006746491670426031
+    },
+    {
+      "feature": "is_quarter_end",
+      "importance": 2.6399129810302966e-06
+    }
+  ],
+  "model_version": "churn_monthly_v1.0",
+  "training_date": "2025-09-01T09:42:57.014572"
+}

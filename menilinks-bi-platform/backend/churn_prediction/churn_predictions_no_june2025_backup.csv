@@ -1,0 +1,14 @@
+customer_name,churn_probability,risk_segment,confidence_score,prediction_date
+AIG Reserves,0.0,low,1.0,2025-03-01
+Bucwa Business Trading Cc,0.9237478598617038,high,0.8474957197234076,2024-11-01
+Excel Products Pty Ltd,0.9176993927125509,high,0.8353987854251017,2025-05-01
+Ezulwini Group Pty Ltd,0.942028525536204,high,0.884057051072408,2025-01-01
+Jubilee Metals Group,0.0093333333333333,low,0.9813333333333334,2025-05-01
+Mokopane Mining Services,0.9944133048308516,high,0.9888266096617032,2025-03-01
+RM Commodity Traders,0.0008333333333333,low,0.9983333333333332,2025-05-01
+Sehlwa Molapong Construction and Projects Pty Ltd,0.8141534040671974,medium,0.6283068081343948,2025-01-01
+Skambe Mining PVT Ltd,0.0075,low,0.985,2025-05-01
+Syntel Consultancy,0.0,low,1.0,2025-05-01
+TUMM Enterprise,0.9969713366917752,high,0.9939426733835506,2025-05-01
+The African Rock Logistics Pty Ltd,0.0,low,1.0,2025-05-01
+Wincome Paul Pty Ltd,0.0,low,1.0,2025-05-01
