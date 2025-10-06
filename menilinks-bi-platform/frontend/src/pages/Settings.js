@@ -766,7 +766,33 @@ const Settings = () => {
                 </div>
 
                 <div className="flex justify-end">
-                  <Button variant="primary">
+                  <Button variant="primary" onClick={async ()=>{
+                    try {
+                      // Persist preference server-side if supported
+                      await fetch('/api/v1/auth/profile/preferences/', {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ theme: formData.theme }),
+                        credentials: 'include',
+                      });
+                    } catch (e) { /* non-blocking */ }
+                    // Persist locally and apply immediately
+                    try {
+                      localStorage.setItem('ml_theme', formData.theme);
+                      if (formData.theme === 'dark') {
+                        document.documentElement.classList.add('dark');
+                      } else if (formData.theme === 'light') {
+                        document.documentElement.classList.remove('dark');
+                      } else {
+                        // auto: follow OS preference
+                        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+                        document.documentElement.classList.toggle('dark', prefersDark);
+                      }
+                      toast.success('Appearance saved');
+                    } catch (e) {
+                      toast.error('Failed to apply theme');
+                    }
+                  }}>
                     Save Appearance
                   </Button>
                 </div>
