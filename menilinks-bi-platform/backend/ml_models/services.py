@@ -277,8 +277,15 @@ class AnomalyDetectionService:
             
             # Get recent sales and expense data (respecting configured cutoff date)
             cutoff_date = get_cutoff_date()
+            # Use a guard to choose the appropriate lower bound for the 30-day window
+            # If today's date is after the cutoff, use cutoff-relative window; otherwise use now-relative
+            if timezone.now().date() > cutoff_date:
+                start_date = cutoff_date - timedelta(days=30)
+            else:
+                start_date = timezone.now().date() - timedelta(days=30)
+
             recent_sales = Sale.objects.filter(
-                sale_date__gte=timezone.now().date() - timedelta(days=30),
+                sale_date__gte=start_date,
                 sale_date__lte=cutoff_date
             )
             
