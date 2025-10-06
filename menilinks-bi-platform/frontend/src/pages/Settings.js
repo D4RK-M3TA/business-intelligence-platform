@@ -227,8 +227,20 @@ const Settings = () => {
     }, 1000);
   };
 
-  const handleTestConnection = (integration) => {
-    toast.success(`Testing connection to ${integration}...`);
+  const handleTestConnection = async (integration) => {
+    try {
+      if (integration === 'PostgreSQL') {
+        const resp = await fetch('/api/v1/database/api/status/');
+        if (!resp.ok) throw new Error('Status endpoint error');
+        const data = await resp.json();
+        const info = data.database_info || data.database || {};
+        toast.success(`DB OK: ${info.name || 'database'} • ${Math.round((info.size_mb || 0)*100)/100} MB`);
+      } else {
+        toast('Test not implemented for this integration', { icon: 'ℹ️' });
+      }
+    } catch (e) {
+      toast.error(`Connection failed: ${e.message || 'Unknown error'}`);
+    }
   };
 
   const handleConnectIntegration = (integration) => {
