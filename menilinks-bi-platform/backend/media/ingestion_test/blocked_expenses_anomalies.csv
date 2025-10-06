@@ -1,0 +1,32 @@
+Expense_Date,Category,Amount_ZAR,Description,Department,Project,Invoice_Number
+2025-05-01,labor,800,desc 0,Operations,Mining,INV-0
+2025-05-02,labor,800,desc 1,Operations,Mining,INV-1
+2025-05-03,labor,800,desc 2,Operations,Mining,INV-2
+2025-05-04,labor,800,desc 3,Operations,Mining,INV-3
+2025-05-05,labor,800,desc 4,Operations,Mining,INV-4
+2025-05-06,labor,800,desc 5,Operations,Mining,INV-5
+2025-05-07,labor,800,desc 6,Operations,Mining,INV-6
+2025-05-08,labor,800,desc 7,Operations,Mining,INV-7
+2025-05-09,labor,800,desc 8,Operations,Mining,INV-8
+2025-05-10,labor,800,desc 9,Operations,Mining,INV-9
+2025-05-11,labor,800,desc 10,Operations,Mining,INV-10
+2025-05-12,labor,800,desc 11,Operations,Mining,INV-11
+2025-05-13,labor,800,desc 12,Operations,Mining,INV-12
+2025-05-14,labor,800,desc 13,Operations,Mining,INV-13
+2025-05-15,labor,800,desc 14,Operations,Mining,INV-14
+2025-05-16,labor,800,desc 15,Operations,Mining,INV-15
+2025-05-17,labor,800,desc 16,Operations,Mining,INV-16
+2025-05-18,labor,800,desc 17,Operations,Mining,INV-17
+2025-05-19,labor,800,desc 18,Operations,Mining,INV-18
+2025-05-20,labor,800,desc 19,Operations,Mining,INV-19
+,,,,,,
+,,,,,,
+,,,,,,
+,,,,,,
+,,,,,,
+,,,,,,
+,,,,,,
+,,,,,,
+,,,,,,
+,,,,,,
+2025-06-01,utilities,999999999,big bill,Transport,General,INV-CRAZY

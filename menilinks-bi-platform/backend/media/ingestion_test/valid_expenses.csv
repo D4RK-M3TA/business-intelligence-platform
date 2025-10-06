@@ -1,0 +1,26 @@
+Expense_Date,Category,Amount_ZAR,Description,Department,Project,Invoice_Number
+2025-05-10,fuel,993.42,Expense 0,Operations,Mining,INV-1000
+2025-05-11,labor,3323.51,Expense 1,Maintenance,Processing,INV-1001
+2025-05-12,maintenance,4064.36,Expense 2,Transport,Infrastructure,INV-1002
+2025-05-13,equipment,2399.72,Expense 3,Administration,General,INV-1003
+2025-05-14,utilities,785.87,Expense 4,Operations,Mining,INV-1004
+2025-05-15,transport,2217.29,Expense 5,Maintenance,Processing,INV-1005
+2025-05-16,fuel,4982.55,Expense 6,Transport,Infrastructure,INV-1006
+2025-05-17,labor,2881.01,Expense 7,Administration,General,INV-1007
+2025-05-18,maintenance,4869.85,Expense 8,Operations,Mining,INV-1008
+2025-05-19,equipment,4373.51,Expense 9,Maintenance,Processing,INV-1009
+2025-05-20,utilities,551.66,Expense 10,Transport,Infrastructure,INV-1010
+2025-05-21,transport,3743.25,Expense 11,Administration,General,INV-1011
+2025-05-22,fuel,3567.7,Expense 12,Operations,Mining,INV-1012
+2025-05-23,labor,2916.37,Expense 13,Maintenance,Processing,INV-1013
+2025-05-24,maintenance,1700.71,Expense 14,Transport,Infrastructure,INV-1014
+2025-05-25,equipment,3384.33,Expense 15,Administration,General,INV-1015
+2025-05-26,utilities,1001.98,Expense 16,Operations,Mining,INV-1016
+2025-05-27,transport,2456.44,Expense 17,Maintenance,Processing,INV-1017
+2025-05-28,fuel,2541.76,Expense 18,Transport,Infrastructure,INV-1018
+2025-05-29,labor,4792.17,Expense 19,Administration,General,INV-1019
+2025-05-30,maintenance,4441.34,Expense 20,Operations,Mining,INV-1020
+2025-05-31,equipment,1685.25,Expense 21,Maintenance,Processing,INV-1021
+2025-06-01,utilities,2752.64,Expense 22,Transport,Infrastructure,INV-1022
+2025-06-02,transport,1303.93,Expense 23,Administration,General,INV-1023
+2025-06-03,fuel,4606.83,Expense 24,Operations,Mining,INV-1024
