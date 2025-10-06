@@ -438,8 +438,34 @@ class PasswordChangeView(APIView):
     """
     permission_classes = [permissions.IsAuthenticated]
 
+    @csrf_exempt
     def post(self, request):
-        # Implementation for password change
+        """Change the authenticated user's password.
+        Expected payload: { "old_password": str, "new_password": str }
+        """
+        old_password = request.data.get('old_password')
+        new_password = request.data.get('new_password')
+
+        if not old_password or not new_password:
+            return Response({
+                'detail': 'old_password and new_password are required'
+            }, status=status.HTTP_400_BAD_REQUEST)
+
+        user = request.user
+        if not user.check_password(old_password):
+            return Response({ 'detail': 'Old password is incorrect' }, status=status.HTTP_400_BAD_REQUEST)
+
+        # Basic validation for new password length
+        if len(new_password) < 8:
+            return Response({ 'detail': 'New password must be at least 8 characters' }, status=status.HTTP_400_BAD_REQUEST)
+
+        user.set_password(new_password)
+        user.save()
+
+        # Keep the current session authenticated
+        from django.contrib.auth import update_session_auth_hash
+        update_session_auth_hash(request, user)
+
         return Response({'status': 'password changed'})
 
 

@@ -9,6 +9,11 @@ from django.shortcuts import redirect
 from django.http import JsonResponse
 from drf_spectacular.views import SpectacularAPIView, SpectacularRedocView, SpectacularSwaggerView
 
+# Brand the Django admin
+admin.site.site_header = "Menilinks Mining BI Administration"
+admin.site.site_title = "Menilinks Mining BI Admin"
+admin.site.index_title = "Welcome to Menilinks Mining BI Administration"
+
 def api_root(request):
     """API root endpoint"""
     return JsonResponse({

@@ -5,7 +5,6 @@ from django.urls import path, include
 from rest_framework.routers import DefaultRouter
 from . import views
 from . import recommendation_views
-from . import demo_views
 
 app_name = 'churn_prediction'
 
@@ -34,9 +33,6 @@ urlpatterns = [
     path('recommendations/<str:customer_id>/', recommendation_views.get_customer_specific_recommendations, name='get_customer_recommendations'),
     path('recommendations-insights/', recommendation_views.get_recommendation_insights, name='get_recommendation_insights'),
     
-    # Demo Endpoints (Safe for presentations)
-    path('demo/create/', demo_views.create_demo_high_risk_customer, name='create_demo_customer'),
-    path('demo/cleanup/', demo_views.cleanup_demo_customer, name='cleanup_demo_customer'),
-    path('demo/status/', demo_views.get_demo_status, name='get_demo_status'),
+    # Demo Endpoints removed during cleanup
 
 ]

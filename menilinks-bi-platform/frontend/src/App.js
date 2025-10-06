@@ -26,10 +26,9 @@ import DataIngestion from './components/DataIngestion/DataIngestion';
 import MLModels from './components/MLModels/MLModels';
 import Churn from './pages/Churn';
 import SalesForecast from './components/SalesForecast/SalesForecast';
-import Help from './pages/Help';
-import Docs from './pages/Docs';
-import Support from './pages/Support';
-import Status from './pages/Status';
+import HelpCenter from './pages/HelpCenter';
+import Documentation from './pages/Documentation';
+import ContactSupport from './pages/ContactSupport';
 import About from './pages/About';
 import Privacy from './pages/Privacy';
 import Terms from './pages/Terms';
@@ -134,14 +133,6 @@ function App() {
 
             {/* Analytics */}
             <Route path="analytics" element={<Analytics />} />
-            <Route path="help" element={<Help />} />
-            <Route path="docs" element={<Docs />} />
-            <Route path="support" element={<Support />} />
-            <Route path="status" element={<Status />} />
-            <Route path="about" element={<About />} />
-            <Route path="privacy" element={<Privacy />} />
-            <Route path="terms" element={<Terms />} />
-            <Route path="security" element={<Security />} />
 
             {/* ML & Predictions */}
             <Route path="what-if-analysis" element={<div>What-If Analysis (Coming Soon)</div>} />
@@ -174,15 +165,16 @@ function App() {
             <Route path="search" element={<div>Search Results</div>} />
 
             {/* Help & Documentation */}
-            <Route path="help" element={<div>Help Center</div>} />
-            <Route path="docs" element={<div>Documentation</div>} />
-            <Route path="support" element={<div>Support</div>} />
-            <Route path="status" element={<div>System Status</div>} />
+            <Route path="help" element={<HelpCenter />} />
+            <Route path="docs" element={<Documentation />} />
+            <Route path="support" element={<ContactSupport />} />
+            {/* System Status removed for end users */}
 
-            {/* Legal Pages */}
-            <Route path="about" element={<div>About Menilinks</div>} />
-            <Route path="privacy" element={<div>Privacy Policy</div>} />
-            <Route path="terms" element={<div>Terms of Service</div>} />
+            {/* Company Pages */}
+            <Route path="about" element={<About />} />
+            <Route path="privacy" element={<Privacy />} />
+            <Route path="terms" element={<Terms />} />
+            <Route path="security" element={<Security />} />
 
             {/* 404 */}
             <Route path="*" element={<div>Page Not Found</div>} />

@@ -20,7 +20,6 @@ const Footer = () => {
         { name: 'Help Center', href: '/help' },
         { name: 'Documentation', href: '/docs' },
         { name: 'Contact Support', href: '/support' },
-        { name: 'System Status', href: '/status' },
       ],
     },
     {

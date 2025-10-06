@@ -42,6 +42,6 @@ admin.site.unregister(TOTPDevice)
 admin.site.unregister(StaticDevice)
 
 # Customize admin site header and title
-admin.site.site_header = "Menilinks BI Platform Administration"
-admin.site.site_title = "Menilinks BI Admin"
-admin.site.index_title = "Welcome to Menilinks BI Platform Administration"
+admin.site.site_header = "Menilinks Mining BI Administration"
+admin.site.site_title = "Menilinks Mining BI Admin"
+admin.site.index_title = "Welcome to Menilinks Mining BI Administration"

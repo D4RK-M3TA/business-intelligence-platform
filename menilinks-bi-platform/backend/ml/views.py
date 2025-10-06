@@ -6,6 +6,7 @@ from rest_framework.views import APIView
 from django.conf import settings
 import json
 import random
+import math
 from datetime import datetime, timedelta
 
 # Project Prediction API
@@ -41,6 +42,10 @@ def project_prediction(request):
             # Load the models
             duration_model = joblib.load(os.path.join(ml_dir, 'duration_model.joblib'))
             cost_model = joblib.load(os.path.join(ml_dir, 'cost_model.joblib'))
+            
+            # Initialize variables that will be used in response
+            risks = []
+            recommendations = []
             
             # Create input DataFrame with the same structure as training data
             input_data = pd.DataFrame({
@@ -81,7 +86,6 @@ def project_prediction(request):
 
             # Deterministic, monotonic duration based on throughput (loads/day)
             # This guarantees non-decreasing duration as load_count grows
-            import math
             task_throughput = {
                 'Loading': 25,
                 'Transport': 20,
@@ -461,114 +465,98 @@ def upload_file(request):
                 
                 # Import our data ingestion system
                 import sys
-                sys.path.append(os.path.join(settings.BASE_DIR, '..', 'DataIngest'))
+                dataingest_path = os.path.join(settings.BASE_DIR, '..', '..', 'DataIngest')
+                sys.path.append(dataingest_path)
                 
                 try:
                     from ingest_validate import MenilinksDataValidator, FileCategorizer
-                    
-                    # Initialize validator and categorizer
-                    validator = MenilinksDataValidator()
-                    categorizer = FileCategorizer()
-                    
-                    # Categorize file
-                    categorization = categorizer.categorize_file(file_path)
-                    predicted_schema = categorization.get('predicted_category', 'unknown')
-                    
-                    # Process file with real-time anomaly detection
-                    results = validator.process_file_with_categorization(file_path)
-                    
-                    # Extract preview data
-                    preview = df.head(5).to_dict('records') if len(df) > 0 else []
-                    columns = df.columns.tolist() if len(df) > 0 else []
-                    
-                    # Check for critical anomalies and determine upload status
-                    anomaly_detection = results.get('anomaly_detection', {})
-                    critical_anomalies = anomaly_detection.get('critical_anomalies', 0)
-                    risk_score = anomaly_detection.get('risk_score', 0)
-                    
-                    # Block upload if critical anomalies detected or high risk score
-                    if critical_anomalies > 0 or risk_score > 70:  # Lowered threshold to 70%
-                        processing_status = 'blocked_critical_anomalies'
-                        upload_to_backend = False
-                        block_reason = f"Critical anomalies: {critical_anomalies}, Risk score: {risk_score:.1f}%"
+                except ImportError as e:
+                    # Try alternative import method
+                    import importlib.util
+                    spec = importlib.util.spec_from_file_location("ingest_validate", os.path.join(dataingest_path, "ingest_validate.py"))
+                    ingest_validate = importlib.util.module_from_spec(spec)
+                    spec.loader.exec_module(ingest_validate)
+                    MenilinksDataValidator = ingest_validate.MenilinksDataValidator
+                    FileCategorizer = ingest_validate.FileCategorizer
+                
+                # Initialize validator and categorizer
+                validator = MenilinksDataValidator()
+                categorizer = FileCategorizer()
+                
+                # Categorize file
+                categorization = categorizer.categorize_file(file_path)
+                predicted_schema = categorization.get('predicted_category', 'unknown')
+                
+                # Process file with real-time anomaly detection
+                results = validator.process_file_with_categorization(file_path)
+                
+                # Extract preview data and convert to JSON-serializable format
+                preview = df.head(5).fillna('').astype(str).to_dict('records') if len(df) > 0 else []
+                columns = df.columns.tolist() if len(df) > 0 else []
+                
+                # Convert categorization to JSON-serializable format
+                def make_json_serializable(obj):
+                    if isinstance(obj, dict):
+                        return {k: make_json_serializable(v) for k, v in obj.items()}
+                    elif isinstance(obj, list):
+                        return [make_json_serializable(item) for item in obj]
+                    elif hasattr(obj, 'dtype'):  # pandas/numpy types
+                        return str(obj)
+                    elif isinstance(obj, (int, float, str, bool)) or obj is None:
+                        return obj
                     else:
-                        processing_status = 'completed'
-                        upload_to_backend = True
-                        block_reason = None
-                    
-                    # Save to backend only if no critical anomalies
-                    backend_save_result = None
-                    if upload_to_backend:
-                        try:
-                                                    backend_save_result = validator.save_to_django_backend(
+                        return str(obj)
+                
+                serializable_categorization = make_json_serializable(categorization)
+                serializable_anomaly_summary = make_json_serializable(results.get('anomaly_summary', {}))
+                
+                # Check for critical anomalies and determine upload status
+                anomaly_detection = results.get('anomaly_detection', {})
+                critical_anomalies = anomaly_detection.get('critical_anomalies', 0)
+                risk_score = anomaly_detection.get('risk_score', 0)
+                
+                # Block upload if critical anomalies detected or high risk score
+                if critical_anomalies > 0 or risk_score > 70:  # Lowered threshold to 70%
+                    processing_status = 'blocked_critical_anomalies'
+                    upload_to_backend = False
+                    block_reason = f"Critical anomalies: {critical_anomalies}, Risk score: {risk_score:.1f}%"
+                else:
+                    processing_status = 'completed'
+                    upload_to_backend = True
+                    block_reason = None
+                
+                # Save to backend only if no critical anomalies
+                backend_save_result = None
+                if upload_to_backend:
+                    try:
+                        backend_save_result = validator.save_to_django_backend(
                             df, predicted_schema, user_id=None
                         )
-                        except Exception as e:
-                            backend_save_result = {'error': str(e)}
-                    
-                    # Prepare response with anomaly detection results
-                    response_data = {
-                        'id': file_id,
-                        'filename': file.name,
-                        'preview': preview,
-                        'columns': columns,
-                        'processed': {
-                            'rows': len(df),
-                            'columns': len(columns),
-                            'schema': predicted_schema,
-                            'categorization_confidence': categorization.get('confidence', 0)
-                        },
-                        'anomaly_detection': anomaly_detection,
-                        'anomaly_summary': results.get('anomaly_summary', {}),
-                        'processing_status': processing_status,
-                        'categorization': categorization,
-                        'backend_save_result': backend_save_result,
-                        'upload_blocked': not upload_to_backend,
-                        'block_reason': block_reason
-                    }
-                    
-                    return Response(response_data)
-                    
-                except ImportError as e:
-                    # Fallback to basic processing if our system is not available
-                    preview = df.head(5).to_dict('records') if len(df) > 0 else []
-                    columns = df.columns.tolist() if len(df) > 0 else []
-                    
-                    response_data = {
-                        'id': file_id,
-                        'filename': file.name,
-                        'preview': preview,
-                        'columns': columns,
-                        'processed': {
-                            'rows': len(df),
-                            'columns': len(columns),
-                            'schema': 'unknown',
-                            'categorization_confidence': 0
-                        },
-                        'anomaly_detection': {
-                            'anomalies_detected': 0,
-                            'critical_anomalies': 0,
-                            'risk_score': 0.0,
-                            'processing_time': 0.0
-                        },
-                        'anomaly_summary': {
-                            'overview': {
-                                'total_records': len(df),
-                                'anomalies_detected': 0,
-                                'critical_anomalies': 0,
-                                'risk_score': 0.0
-                            },
-                            'recommendations': ['✅ File uploaded successfully. Basic processing completed.']
-                        },
-                        'processing_status': 'completed_basic',
-                        'categorization': {
-                            'predicted_category': 'unknown',
-                            'confidence': 0.0,
-                            'evidence': {}
-                        }
-                    }
-                    
-                    return Response(response_data)
+                    except Exception as e:
+                        backend_save_result = {'error': str(e)}
+                
+                # Prepare response with anomaly detection results
+                response_data = {
+                    'id': file_id,
+                    'filename': file.name,
+                    'preview': preview,
+                    'columns': columns,
+                    'processed': {
+                        'rows': len(df),
+                        'columns': len(columns),
+                        'schema': predicted_schema,
+                        'categorization_confidence': float(categorization.get('confidence', 0))
+                    },
+                    'anomaly_detection': anomaly_detection,
+                    'anomaly_summary': serializable_anomaly_summary,
+                    'processing_status': processing_status,
+                    'categorization': serializable_categorization,
+                    'backend_save_result': backend_save_result,
+                    'upload_blocked': not upload_to_backend,
+                    'block_reason': block_reason
+                }
+                
+                return Response(response_data)
                     
             except Exception as e:
                 return Response({'error': f'Error processing CSV file: {str(e)}'}, status=status.HTTP_400_BAD_REQUEST)
@@ -1024,7 +1012,7 @@ class WhatIfScenarioView(APIView):
         """Get base scenario data from database and map to ML module format"""
         try:
             # Get recent data from the database
-            from data_ingestion.models import SalesData, ExpenseData
+            from data_ingestion.models import SalesData, Expense
             from django.db.models import Avg
             
             # Get latest sales data

@@ -1,0 +1,4 @@
+Sale_Date,Customer,Material_Status,Quantity_KG,Sale_Price_per_KG,Revenue
+2024-01-01,Test Customer,Crushed,1000,50.0,50000.0
+2024-01-02,Test Customer 2,Uncrushed,1500,45.0,67500.0
+

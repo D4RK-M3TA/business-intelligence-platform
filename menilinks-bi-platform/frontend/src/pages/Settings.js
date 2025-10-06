@@ -49,6 +49,25 @@ const Settings = () => {
     twoFactorEnabled: false
   });
 
+  const [passwordForm, setPasswordForm] = useState({
+    current: '',
+    new1: '',
+    new2: ''
+  });
+  const [passwordError, setPasswordError] = useState('');
+  const [passwordStrength, setPasswordStrength] = useState({ score: 0, label: 'Weak' });
+
+  const evaluateStrength = (pwd) => {
+    let score = 0;
+    if (pwd.length >= 8) score++;
+    if (/[A-Z]/.test(pwd)) score++;
+    if (/[a-z]/.test(pwd)) score++;
+    if (/[0-9]/.test(pwd)) score++;
+    if (/[^A-Za-z0-9]/.test(pwd)) score++;
+    const label = score >= 4 ? 'Strong' : score >= 3 ? 'Good' : 'Weak';
+    return { score, label };
+  };
+
   const tabs = [
     { id: 'profile', label: 'Profile', icon: UserIcon },
     { id: 'preferences', label: 'Preferences', icon: Cog6ToothIcon },
@@ -67,39 +86,114 @@ const Settings = () => {
 
   const handleSaveProfile = async () => {
     setLoading(true);
-    // Simulate API call
-    setTimeout(() => {
-      setLoading(false);
+    try {
+      const resp = await fetch('/api/v1/auth/profile/update/', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          first_name: formData.firstName,
+          last_name: formData.lastName,
+          email: formData.email,
+          phone: formData.phone,
+          department: formData.department,
+          role: formData.role,
+        }),
+        credentials: 'include',
+      });
+      if (!resp.ok) throw new Error('Failed to update profile');
+      await resp.json();
       toast.success('Profile updated successfully');
-    }, 1000);
+    } catch (e) {
+      toast.error(e.message || 'Profile update failed');
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleSavePreferences = async () => {
     setLoading(true);
-    // Simulate API call
-    setTimeout(() => {
-      setLoading(false);
+    try {
+      const resp = await fetch('/api/v1/auth/profile/preferences/', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          timezone: formData.timezone,
+          language: formData.language,
+          theme: formData.theme,
+          weekly_reports: formData.weeklyReports,
+          monthly_reports: formData.monthlyReports,
+        }),
+        credentials: 'include',
+      });
+      if (!resp.ok) throw new Error('Failed to save preferences');
+      await resp.json();
       toast.success('Preferences saved successfully');
-    }, 1000);
+    } catch (e) {
+      toast.error(e.message || 'Failed to save preferences');
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleSaveNotifications = async () => {
     setLoading(true);
-    // Simulate API call
-    setTimeout(() => {
-      setLoading(false);
+    try {
+      const resp = await fetch('/api/v1/alerts/preferences/', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: formData.emailNotifications,
+          push: formData.pushNotifications,
+          sms: formData.smsNotifications,
+          alerts_enabled: formData.alertsEnabled,
+        }),
+        credentials: 'include',
+      });
+      if (!resp.ok) throw new Error('Failed to update notifications');
+      await resp.json();
       toast.success('Notification settings updated');
-    }, 1000);
+    } catch (e) {
+      toast.error(e.message || 'Failed to update notifications');
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleChangePassword = async () => {
     setLoading(true);
-    // Simulate API call
-    setTimeout(() => {
-      setLoading(false);
+    setPasswordError('');
+    try {
+      const old_password = passwordForm.current;
+      const new_password = passwordForm.new1;
+      const confirm_password = passwordForm.new2;
+      if (new_password !== confirm_password) {
+        throw new Error('New passwords do not match');
+      }
+      const strength = evaluateStrength(new_password);
+      if (strength.score < 3) {
+        throw new Error('Password too weak. Use upper, lower, number and symbol.');
+      }
+      const resp = await fetch('/api/v1/auth/auth/password/change/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ old_password, new_password }),
+        credentials: 'include',
+      });
+      if (!resp.ok) {
+        const body = await resp.json().catch(() => ({}));
+        throw new Error(body.detail || body.error || 'Failed to change password');
+      }
+      await resp.json();
       setShowPasswordModal(false);
+      setPasswordForm({ current: '', new1: '', new2: '' });
+      setPasswordStrength({ score: 0, label: 'Weak' });
       toast.success('Password changed successfully');
-    }, 1000);
+    } catch (e) {
+      setPasswordError(e.message || 'Password change failed');
+      toast.error(e.message || 'Password change failed');
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleEnable2FA = async () => {
@@ -475,38 +569,7 @@ const Settings = () => {
                   </div>
                 </div>
 
-                {/* Two-Factor Authentication */}
-                <div className="border-b border-gray-200 pb-6">
-                  <h4 className="text-sm font-medium text-gray-900 mb-4">Two-Factor Authentication</h4>
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-sm text-gray-900">
-                        {formData.twoFactorEnabled ? 'Two-factor authentication is enabled' : 'Add an extra layer of security'}
-                      </p>
-                      <p className="text-sm text-gray-500">
-                        {formData.twoFactorEnabled 
-                          ? 'Your account is protected with 2FA' 
-                          : 'Use an authenticator app to generate verification codes'
-                        }
-                      </p>
-                    </div>
-                    <div className="flex items-center space-x-2">
-                      {formData.twoFactorEnabled && (
-                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
-                          <CheckCircleIcon className="w-3 h-3 mr-1" />
-                          Enabled
-                        </span>
-                      )}
-                      <Button
-                        variant={formData.twoFactorEnabled ? "outline" : "primary"}
-                        onClick={formData.twoFactorEnabled ? handleDisable2FA : () => setShow2FAModal(true)}
-                        loading={loading}
-                      >
-                        {formData.twoFactorEnabled ? 'Disable' : 'Enable'} 2FA
-                      </Button>
-                    </div>
-                  </div>
-                </div>
+                {/* Two-Factor Authentication: hidden for end users; managed by admins */}
 
                 {/* Active Sessions */}
                 <div className="border-b border-gray-200 pb-6">
@@ -713,19 +776,28 @@ const Settings = () => {
             <label className="block text-sm font-medium text-gray-700 mb-2">
               Current Password
             </label>
-            <Input type="password" placeholder="Enter current password" />
+            <Input type="password" placeholder="Enter current password" value={passwordForm.current} onChange={(e)=>setPasswordForm(p=>({...p,current:e.target.value}))} />
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
               New Password
             </label>
-            <Input type="password" placeholder="Enter new password" />
+            <Input type="password" placeholder="Enter new password" value={passwordForm.new1} onChange={(e)=>{ const v=e.target.value; setPasswordForm(p=>({...p,new1:v})); setPasswordStrength(evaluateStrength(v)); }} />
+            <div className="mt-2 flex items-center space-x-2">
+              <div className="h-2 w-24 bg-gray-200 rounded">
+                <div className={`h-2 rounded ${passwordStrength.score>=4?'bg-green-500':passwordStrength.score>=3?'bg-yellow-500':'bg-red-500'}`} style={{ width: `${Math.min(passwordStrength.score,5)/5*100}%` }}></div>
+              </div>
+              <span className={`text-xs ${passwordStrength.score>=4?'text-green-700':passwordStrength.score>=3?'text-yellow-700':'text-red-700'}`}>{passwordStrength.label}</span>
+            </div>
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
               Confirm New Password
             </label>
-            <Input type="password" placeholder="Confirm new password" />
+            <Input type="password" placeholder="Confirm new password" value={passwordForm.new2} onChange={(e)=>setPasswordForm(p=>({...p,new2:e.target.value}))} />
+            {passwordError && (
+              <p className="mt-2 text-sm text-red-600">{passwordError}</p>
+            )}
           </div>
           <div className="flex justify-end space-x-3">
             <Button variant="outline" onClick={() => setShowPasswordModal(false)}>
