@@ -79,6 +79,19 @@ function App() {
   const { isAuthenticated, loading } = useSelector((state) => state.auth);
 
   useEffect(() => {
+    // Apply saved theme on startup
+    try {
+      const saved = localStorage.getItem('ml_theme');
+      if (saved === 'dark') {
+        document.documentElement.classList.add('dark');
+      } else if (saved === 'light') {
+        document.documentElement.classList.remove('dark');
+      } else if (saved === 'auto' || !saved) {
+        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.classList.toggle('dark', prefersDark);
+      }
+    } catch {}
+    
     const token = localStorage.getItem('token');
     if (token && !isAuthenticated) {
       dispatch(getCurrentUser());

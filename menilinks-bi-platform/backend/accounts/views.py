@@ -483,8 +483,12 @@ class UserPreferencesView(APIView):
     def get(self, request):
         return Response({'preferences': {}})
     
+    @csrf_exempt
     def put(self, request):
-        return Response({'status': 'preferences updated'})
+        # Accept minimal preferences like theme
+        theme = request.data.get('theme')
+        # Here you could persist to a profile model; we echo back for now
+        return Response({'status': 'preferences updated', 'theme': theme})
 
 
 class UserRolesView(APIView):
