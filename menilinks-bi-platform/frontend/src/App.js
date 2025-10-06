@@ -159,15 +159,7 @@ function App() {
             <Route path="chat" element={<ChatPage />} />
             <Route path="enhanced-chat" element={<EnhancedBIChat user={{ id: 'user123', name: 'Test User', role: 'admin' }} onClose={() => window.history.back()} />} />
 
-            {/* User Management (Admin only) */}
-            <Route
-              path="user-management"
-              element={
-                <ProtectedRoute requiredRoles={['admin']}>
-                  <div>User Management (Coming Soon)</div>
-                </ProtectedRoute>
-              }
-            />
+            {/* User Management removed */}
 
             {/* Settings & Profile */}
             <Route path="settings" element={<Settings />} />

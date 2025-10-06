@@ -91,12 +91,6 @@ const Sidebar = ({ open, collapsed, onToggle, onCollapse }) => {
       roles: ['admin', 'manager', 'analyst', 'operator'],
     },
     {
-      name: 'User Management',
-      href: '/users',
-      icon: UsersIcon,
-      roles: ['admin'],
-    },
-    {
       name: 'Settings',
       href: '/settings',
       icon: CogIcon,
