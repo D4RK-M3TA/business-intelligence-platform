@@ -66,23 +66,8 @@ class AuthService {
 
   // Get current user profile
   async getCurrentUser() {
-    // Temporarily return mock user data for testing
-    return {
-      data: {
-        id: 1,
-        username: 'testuser',
-        email: 'test@example.com',
-        firstName: 'Test',
-        lastName: 'User',
-        roles: ['admin'],
-        permissions: ['all'],
-        isStaff: true,
-        isSuperuser: true
-      }
-    };
-    
-    // const response = await api.get(endpoints.auth.profile);
-    // return response;
+    const response = await api.get(endpoints.auth.profile);
+    return response;
   }
 
   // Change password
