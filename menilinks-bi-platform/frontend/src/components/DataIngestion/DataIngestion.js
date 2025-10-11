@@ -141,6 +141,7 @@ const DataIngestion = () => {
       case 'completed': return 'text-green-600 bg-green-100';
       case 'completed_with_anomalies': return 'text-orange-600 bg-orange-100';
       case 'blocked_critical_anomalies': return 'text-red-600 bg-red-100';
+      case 'rejected_due_to_anomalies': return 'text-red-600 bg-red-100';
       case 'processed': return 'text-blue-600 bg-blue-100';
       case 'scanned': return 'text-purple-600 bg-purple-100';
       case 'error': return 'text-red-600 bg-red-100';
@@ -372,7 +373,7 @@ const DataIngestion = () => {
                   <div className="mt-3 p-3 bg-red-50 border border-red-200 rounded-lg">
                     <h5 className="text-sm font-medium text-red-800 flex items-center">
                       <span className="mr-2">🚫</span>
-                      Upload Blocked
+                      Upload Blocked - File Rejected
                     </h5>
                     <p className="text-sm text-red-700 mt-1">
                       {file.block_reason || 'Critical anomalies detected'}
@@ -380,6 +381,38 @@ const DataIngestion = () => {
                     <p className="text-xs text-red-600 mt-1">
                       File was not saved to backend due to data quality issues.
                     </p>
+                    
+                    {/* Detailed Anomaly Information */}
+                    {file.anomaly_detection && file.anomaly_detection.anomaly_details && file.anomaly_detection.anomaly_details.length > 0 && (
+                      <div className="mt-3 pt-3 border-t border-red-300">
+                        <h6 className="text-xs font-semibold text-red-900 mb-2">
+                          ⚠️ Anomaly Details ({file.anomaly_detection.anomaly_details.length} issue{file.anomaly_detection.anomaly_details.length !== 1 ? 's' : ''} found):
+                        </h6>
+                        <ul className="space-y-2">
+                          {file.anomaly_detection.anomaly_details.map((detail, index) => (
+                            <li key={index} className="text-xs text-red-800 bg-red-100 p-2 rounded border border-red-300">
+                              <span className="font-medium">• {detail}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                    
+                    {/* Risk Score Display */}
+                    {file.anomaly_detection && file.anomaly_detection.risk_score !== undefined && (
+                      <div className="mt-3 pt-3 border-t border-red-300">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-medium text-red-900">Risk Score:</span>
+                          <span className="text-xs font-bold text-red-900">{file.anomaly_detection.risk_score.toFixed(1)}%</span>
+                        </div>
+                        <div className="mt-1 w-full bg-red-200 rounded-full h-2">
+                          <div 
+                            className="bg-red-600 h-2 rounded-full" 
+                            style={{ width: `${Math.min(file.anomaly_detection.risk_score, 100)}%` }}
+                          ></div>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 )}
                 
