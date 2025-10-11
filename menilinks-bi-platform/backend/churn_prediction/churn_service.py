@@ -422,11 +422,25 @@ class ChurnModel:
             raise ValueError("Model must be trained before making predictions")
         
         # Load and prepare data
-        df = pd.read_csv(data_path)
+        try:
+            df = pd.read_csv(data_path)
+            logger.info(f"Loaded data with columns: {df.columns.tolist()}")
+        except Exception as e:
+            logger.error(f"Error loading data from {data_path}: {str(e)}")
+            raise ValueError(f"Failed to load data: {str(e)}")
+        
+        # Check if Customer column exists
+        if 'Customer' not in df.columns:
+            raise ValueError(f"'Customer' column not found in data. Available columns: {df.columns.tolist()}")
         
         # Filter for requested customers
         if customer_ids:
+            logger.info(f"Filtering for customer IDs: {customer_ids}")
             df = df[df['Customer'].isin(customer_ids)]
+            logger.info(f"Filtered data shape: {df.shape}")
+            
+            if df.empty:
+                raise ValueError(f"No data found for customer IDs: {customer_ids}. Available customers: {pd.read_csv(data_path)['Customer'].unique().tolist()[:5]}")
         
         # Engineer features - use simple features for June 22 model compatibility
         logger.info(f"Current feature_columns: {self.feature_columns}")
