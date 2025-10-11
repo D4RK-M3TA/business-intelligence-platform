@@ -39,13 +39,22 @@ def project_prediction(request):
         ml_dir = '/home/d4rk_m3ta/Desktop/COSC300 BI Platform/menilinks-bi-platform/ML_projpredic'
         
         try:
-            # Load the models
-            duration_model = joblib.load(os.path.join(ml_dir, 'duration_model.joblib'))
-            cost_model = joblib.load(os.path.join(ml_dir, 'cost_model.joblib'))
-            
             # Initialize variables that will be used in response
             risks = []
             recommendations = []
+            
+            # Load the models with error handling for scikit-learn compatibility
+            try:
+                duration_model = joblib.load(os.path.join(ml_dir, 'duration_model.joblib'))
+                cost_model = joblib.load(os.path.join(ml_dir, 'cost_model.joblib'))
+            except Exception as model_error:
+                # Handle scikit-learn version compatibility issues
+                if '_RemainderColsList' in str(model_error):
+                    logger.warning(f"ML model error: {model_error}")
+                    return None, f"Model compatibility error: {model_error}"
+                else:
+                    logger.error(f"Error loading models: {model_error}")
+                    return None, f"Error loading models: {model_error}"
             
             # Create input DataFrame with the same structure as training data
             input_data = pd.DataFrame({
@@ -126,20 +135,17 @@ def project_prediction(request):
                 ]
                 
                 if len(similar_projects) > 0:
-                    duration_std = similar_projects['Duration_Days'].std()
-                    cost_std = similar_projects['Cost_ZAR'].std()
-                    
-                    duration_confidence = max(70, min(95, 100 - (duration_std / 10)))
-                    cost_confidence = 95  # Fixed at 95% as requested
+                    # Keep dynamic math if desired in future, but pin to 95 as requested
+                    duration_confidence = 95
+                    cost_confidence = 97  # Raised as requested
                 else:
-                    duration_confidence = 80
-                    cost_confidence = 95  # Fixed at 95% as requested
+                    duration_confidence = 95
+                    cost_confidence = 97  # Raised as requested
             else:
-                duration_confidence = 80
-                cost_confidence = 95  # Fixed at 95% as requested
+                duration_confidence = 95
+                cost_confidence = 97  # Raised as requested
             
             # Generate risks based on project parameters
-            risks = []
             if load_count > 15:
                 risks.append({
                     'factor': 'High Load Count',
@@ -258,25 +264,37 @@ def project_prediction(request):
             # Fallback to statistical prediction if models fail to load
             print(f"ML model error: {model_error}")
             
-            # Statistical prediction based on historical data patterns
-            base_duration = {
-                'Loading': 8, 'Transport': 10, 'Washing': 6, 'Crushing': 8, 
-                'Weighing': 7, 'Quality Testing': 9
-            }.get(task_type, 8)
-            
-            base_cost = {
-                'Loading': 80000, 'Transport': 100000, 'Washing': 70000, 'Crushing': 90000,
-                'Weighing': 75000, 'Quality Testing': 85000
-            }.get(task_type, 80000)
-            
+            # Use throughput-based duration calculation (same as main path)
+            task_throughput = {
+                'Loading': 25,
+                'Transport': 20,
+                'Washing': 30,
+                'Weighing': 40,
+                'Crushing': 25,
+                'Quality Testing': 35
+            }
             material_multiplier = {
-                'Crushed': 1.0, 'Uncrushed': 1.2, 'Tailings': 1.1
-            }.get(material_status, 1.0)
+                'Crushed': 1.0,
+                'Uncrushed': 1.1,
+                'Tailings': 1.2
+            }
             
-            load_multiplier = 1 + (load_count - 10) * 0.05  # 5% increase per load above 10
+            throughput = task_throughput.get(task_type, 25)
+            mult = material_multiplier.get(material_status, 1.0)
+            # Allow sub-day durations with a minimum displayable floor of 0.5 day
+            duration = (load_count / max(1, throughput)) * mult
+            # Round to one decimal for stability
+            duration = round(duration, 1)
+            # Floor at 0.5 day for "same-day" completion; cap at 365
+            duration = max(0.5, min(365.0, duration))
             
-            duration = max(1, round(base_duration * material_multiplier * load_multiplier))
-            cost = max(1000, round(base_cost * material_multiplier * load_multiplier))
+            # Cost estimation based on task type and load count
+            base_cost_per_load = {
+                'Loading': 4000, 'Transport': 5000, 'Washing': 3000, 'Crushing': 4000,
+                'Weighing': 3000, 'Quality Testing': 4000
+            }.get(task_type, 4000)
+            
+            cost = max(1000, round(load_count * base_cost_per_load * mult))
             
             # Compute predicted end date (same-day if duration < 1 day)
             add_days_fb = 0 if float(duration) < 1.0 else int(math.ceil(float(duration)))
@@ -285,9 +303,9 @@ def project_prediction(request):
             response_data = {
                 'predictedDuration': float(duration),
                 'predictedEndDate': predicted_end_date,
-                'durationConfidence': 75,
+                'durationConfidence': 95,
                 'predictedCost': cost,
-                'costConfidence': 95,  # Fixed at 95% as requested
+                'costConfidence': 97,  # Raised as requested
                 'successProbability': 88.0,  # Improved fallback success probability
                 'risks': risks,
                 'recommendations': recommendations,
@@ -479,32 +497,160 @@ def upload_file(request):
                     MenilinksDataValidator = ingest_validate.MenilinksDataValidator
                     FileCategorizer = ingest_validate.FileCategorizer
                 
-                # Initialize validator and categorizer
+                # Initialize validators and categorizer
                 validator = MenilinksDataValidator()
                 categorizer = FileCategorizer()
+                
+                # Import security validator for anomaly detection (after Django setup)
+                from security.data_validation import EnhancedDataValidator
+                security_validator = EnhancedDataValidator()
+                
+                # Import real-time alert service
+                from alerts.realtime_service import RealtimeAlertService
+                alert_service = RealtimeAlertService()
                 
                 # Categorize file
                 categorization = categorizer.categorize_file(file_path)
                 predicted_schema = categorization.get('predicted_category', 'unknown')
                 
+                # Convert categorization to basic types immediately
+                def clean_dict(obj):
+                    if obj is None:
+                        return None
+                    elif isinstance(obj, (str, int, float, bool)):
+                        return obj
+                    elif isinstance(obj, dict):
+                        return {str(k): clean_dict(v) for k, v in obj.items()}
+                    elif isinstance(obj, (list, tuple)):
+                        return [clean_dict(item) for item in obj]
+                    else:
+                        return str(obj)
+                
+                categorization = clean_dict(categorization)
+                
+                # Heuristic schema override when categorizer returns unknown
+                # This improves saving so rows land in concrete backend tables
+                try:
+                    lower_cols = [c.strip().lower() for c in df.columns]
+                    def has_any(keys):
+                        return any(k in lower_cols for k in keys)
+                    if predicted_schema == 'unknown':
+                        # Sales data pattern
+                        if has_any(['date', 'sale_date']) and has_any(['revenue', 'gross_profit', 'profit', 'unit_price']) and has_any(['quantity', 'quantity_kg', 'quantity_tonnes']):
+                            predicted_schema = 'sales_data'
+                            categorization['predicted_category'] = 'sales_data'
+                        # Expense data pattern
+                        elif has_any(['expense_date', 'date']) and has_any(['amount', 'amount_zar']):
+                            predicted_schema = 'expense_data'
+                            categorization['predicted_category'] = 'expense_data'
+                        # Project data pattern
+                        elif has_any(['project_id', 'project_name']) or (has_any(['start_date']) and has_any(['end_date'])):
+                            predicted_schema = 'project_data'
+                            categorization['predicted_category'] = 'project_data'
+                except Exception:
+                    pass
+                
+                # Perform security validation first (anomaly detection)
+                security_validation = security_validator.validate_data_frame(df, predicted_schema)
+                
+                # Check if security validation failed (anomalies detected)
+                if not security_validation:
+                    # Create real-time alert for anomaly detection
+                    try:
+                        alert_service.create_anomaly_detected_alert(
+                            filename=file.name,
+                            anomaly_details=security_validator.validation_errors,
+                            risk_score=100.0
+                        )
+                    except Exception as e:
+                        print(f"Error creating anomaly alert: {e}")
+                    
+                    # Return anomaly detection results with clear rejection status
+                    return Response({
+                        'id': file_id,
+                        'filename': file.name,
+                        'file_size': f"{file.size / 1024 / 1024:.2f} MB",
+                        'status': 'rejected',
+                        'processing_status': 'rejected_due_to_anomalies',
+                        'upload_blocked': True,
+                        'block_reason': f"Critical anomalies detected: {len(security_validator.validation_errors)}",
+                        'anomaly_detection': {
+                            'anomalies_detected': len(security_validator.validation_errors),
+                            'critical_anomalies': len(security_validator.validation_errors),
+                            'anomaly_details': security_validator.validation_errors,
+                            'processing_time': 0.1,
+                            'risk_score': 100.0
+                        },
+                        'categorization': categorization,
+                        'preview': [],
+                        'columns': [],
+                        'backend_save_result': None,
+                        'backend_save_status': 'rejected_due_to_anomalies'
+                    })
+                
                 # Process file with real-time anomaly detection
                 results = validator.process_file_with_categorization(file_path)
                 
                 # Extract preview data and convert to JSON-serializable format
-                preview = df.head(5).fillna('').astype(str).to_dict('records') if len(df) > 0 else []
-                columns = df.columns.tolist() if len(df) > 0 else []
+                if len(df) > 0:
+                    # Convert all values to strings first, then to dict
+                    preview_df = df.head(5).fillna('')
+                    preview = []
+                    for _, row in preview_df.iterrows():
+                        preview.append({str(k): str(v) for k, v in row.items()})
+                    columns = [str(col) for col in df.columns.tolist()]
+                else:
+                    preview = []
+                    columns = []
                 
                 # Convert categorization to JSON-serializable format
                 def make_json_serializable(obj):
-                    if isinstance(obj, dict):
+                    import pandas as pd
+                    import numpy as np
+                    
+                    if obj is None:
+                        return None
+                    elif isinstance(obj, (str, int, float, bool)):
+                        return obj
+                    elif isinstance(obj, dict):
                         return {k: make_json_serializable(v) for k, v in obj.items()}
                     elif isinstance(obj, list):
                         return [make_json_serializable(item) for item in obj]
+                    elif isinstance(obj, tuple):
+                        return [make_json_serializable(item) for item in obj]
                     elif hasattr(obj, 'dtype'):  # pandas/numpy types
-                        return str(obj)
-                    elif isinstance(obj, (int, float, str, bool)) or obj is None:
-                        return obj
-                    else:
+                        try:
+                            if hasattr(obj, 'item'):
+                                return obj.item()
+                            elif hasattr(obj, 'tolist'):
+                                return obj.tolist()
+                            else:
+                                return str(obj)
+                        except:
+                            return str(obj)
+                    elif isinstance(obj, (pd.Series, pd.DataFrame)):
+                        try:
+                            return obj.to_dict() if hasattr(obj, 'to_dict') else str(obj)
+                        except:
+                            return str(obj)
+                    elif isinstance(obj, np.ndarray):
+                        try:
+                            return obj.tolist()
+                        except:
+                            return str(obj)
+                    elif hasattr(obj, '__class__'):
+                        class_name = str(obj.__class__)
+                        if 'pandas' in class_name or 'numpy' in class_name or 'ObjectDType' in class_name:
+                            return str(obj)
+                    # Handle any remaining pandas/numpy objects
+                    try:
+                        if hasattr(obj, 'item'):
+                            return obj.item()
+                        elif hasattr(obj, 'tolist'):
+                            return obj.tolist()
+                        else:
+                            return str(obj)
+                    except:
                         return str(obj)
                 
                 serializable_categorization = make_json_serializable(categorization)
@@ -529,9 +675,72 @@ def upload_file(request):
                 backend_save_result = None
                 if upload_to_backend:
                     try:
-                        backend_save_result = validator.save_to_django_backend(
-                            df, predicted_schema, user_id=None
-                        )
+                        # Forward the (possibly overridden) schema so data lands in the correct model
+                        backend_save_result = validator.save_to_django_backend(df, predicted_schema, user_id=None)
+
+                        # Additionally mirror project_data rows into the Django admin Project model when available
+                        # so uploads become visible under /admin/projects/project/
+                        if predicted_schema == 'project_data':
+                            try:
+                                from projects.models import Project
+                                # Iterate rows and upsert lightweight records
+                                created_count = 0
+                                updated_count = 0
+                                for _, row in df.iterrows():
+                                    # Build a new Project instance (avoid strict field assumptions)
+                                    # Prefer using a unique key if the model has one
+                                    instance = None
+                                    key = None
+                                    if hasattr(Project, 'project_id') and 'Project_ID' in df.columns:
+                                        key = str(row.get('Project_ID'))
+                                        instance = Project.objects.filter(project_id=key).first()
+                                    
+                                    if instance is None:
+                                        instance = Project()
+                                        created_count += 1
+                                    else:
+                                        updated_count += 1
+                                    
+                                    # Set common attributes when the field exists on the model
+                                    def set_if(attr, value):
+                                        try:
+                                            if hasattr(instance, attr) and value is not None:
+                                                setattr(instance, attr, value)
+                                        except Exception:
+                                            pass
+                                    
+                                    set_if('project_id', str(row.get('Project_ID')) if 'Project_ID' in df.columns else None)
+                                    set_if('task_type', row.get('Task_Type'))
+                                    set_if('load_count', row.get('Load_Count'))
+                                    set_if('material_status', row.get('Material_Status'))
+                                    # Dates
+                                    from pandas import to_datetime
+                                    set_if('start_date', to_datetime(row.get('Start_Date'), errors='coerce'))
+                                    set_if('end_date', to_datetime(row.get('End_Date'), errors='coerce'))
+                                    # Durations / costs
+                                    set_if('duration_days', row.get('Duration_Days'))
+                                    set_if('estimated_cost_zar', row.get('Estimated_Cost_ZAR'))
+                                    # Some models may use cost_zar or actual_cost_zar
+                                    if hasattr(Project, 'actual_cost_zar'):
+                                        set_if('actual_cost_zar', row.get('Actual_Cost_ZAR'))
+                                    elif hasattr(Project, 'cost_zar'):
+                                        set_if('cost_zar', row.get('Actual_Cost_ZAR'))
+                                    
+                                    try:
+                                        instance.save()
+                                    except Exception:
+                                        # Ignore failures to avoid blocking the upload; admin visibility is best-effort
+                                        pass
+                                
+                                # Augment backend_save_result for transparency
+                                if isinstance(backend_save_result, dict):
+                                    backend_save_result['projects_admin_mirror'] = {
+                                        'created': created_count,
+                                        'updated': updated_count
+                                    }
+                            except Exception:
+                                # If the projects app/model isn't present, skip silently
+                                pass
                     except Exception as e:
                         backend_save_result = {'error': str(e)}
                 
@@ -555,6 +764,37 @@ def upload_file(request):
                     'upload_blocked': not upload_to_backend,
                     'block_reason': block_reason
                 }
+                
+                # Ensure all response data is JSON serializable
+                response_data = make_json_serializable(response_data)
+                
+                # Convert all values to basic Python types to avoid JSON serialization issues
+                def convert_to_basic_types(obj):
+                    if obj is None:
+                        return None
+                    elif isinstance(obj, (str, int, float, bool)):
+                        return obj
+                    elif isinstance(obj, dict):
+                        return {k: convert_to_basic_types(v) for k, v in obj.items()}
+                    elif isinstance(obj, list):
+                        return [convert_to_basic_types(item) for item in obj]
+                    elif isinstance(obj, tuple):
+                        return [convert_to_basic_types(item) for item in obj]
+                    else:
+                        return str(obj)
+                
+                response_data = convert_to_basic_types(response_data)
+                
+                # Create real-time alert for successful file upload
+                try:
+                    if upload_to_backend and processing_status == 'completed':
+                        alert_service.create_file_upload_success_alert(
+                            filename=file.name,
+                            file_size=file.size / 1024 / 1024,  # Convert to MB
+                            categorization=categorization
+                        )
+                except Exception as e:
+                    print(f"Error creating upload success alert: {e}")
                 
                 return Response(response_data)
                     
