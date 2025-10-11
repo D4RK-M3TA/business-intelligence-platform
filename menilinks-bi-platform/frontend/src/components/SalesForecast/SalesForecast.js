@@ -4,7 +4,6 @@ import ChartWidget from '../Dashboard/ChartWidget';
 import { 
   ChartBarIcon, 
   PlayIcon, 
-  DocumentArrowDownIcon, 
   EyeIcon,
   ArrowTrendingUpIcon,
   CurrencyDollarIcon,
@@ -69,7 +68,7 @@ const SalesForecast = () => {
     console.log('Generating forecast with:', { periods: forecastPeriods, metric: selectedMetric });
     setLoading(true);
     try {
-      const response = await fetch('http://localhost:8000/api/v1/ml_models/sales-forecast/', {
+      const response = await fetch('http://localhost:8000/api/v1/ml_models/enhanced-sales-forecast/', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -115,7 +114,7 @@ const SalesForecast = () => {
     console.log('Current state:', { forecastData, loading, forecastPeriods, selectedMetric });
     
     try {
-      const testResponse = await fetch('http://localhost:8000/api/v1/ml_models/sales-forecast/', {
+      const testResponse = await fetch('http://localhost:8000/api/v1/ml_models/enhanced-sales-forecast/', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -212,23 +211,24 @@ const SalesForecast = () => {
   };
 
 
-  const createCSVContent = () => {
-    const headers = ['Date', 'Revenue Forecast (ZAR)', 'Profit Forecast (ZAR)', 'Total Expenses (ZAR)', 'Labor Expense', 'Utilities Expense', 'Maintenance Expense', 'Chemicals Expense', 'Admin Expense'];
-    return [
-      headers.join(','),
-      ...forecastData.forecast.map(item => [
-        item.date,
-        item.revenue_forecast?.toFixed(2) || 0,
-        item.profit_forecast?.toFixed(2) || 0,
-        item.total_expense_forecast?.toFixed(2) || 0,
-        item.expense_forecasts?.labor_expense?.toFixed(2) || 0,
-        item.expense_forecasts?.utilities_expense?.toFixed(2) || 0,
-        item.expense_forecasts?.maintenance_expense?.toFixed(2) || 0,
-        item.expense_forecasts?.chemicals_expense?.toFixed(2) || 0,
-        item.expense_forecasts?.admin_expense?.toFixed(2) || 0
-      ].join(','))
-    ].join('\n');
-  };
+  // CSV export helper (can be used for future export button)
+  // const createCSVContent = () => {
+  //   const headers = ['Date', 'Revenue Forecast (ZAR)', 'Profit Forecast (ZAR)', 'Total Expenses (ZAR)', 'Labor Expense', 'Utilities Expense', 'Maintenance Expense', 'Chemicals Expense', 'Admin Expense'];
+  //   return [
+  //     headers.join(','),
+  //     ...forecastData.forecast.map(item => [
+  //       item.date,
+  //       item.revenue_forecast?.toFixed(2) || 0,
+  //       item.profit_forecast?.toFixed(2) || 0,
+  //       item.total_expense_forecast?.toFixed(2) || 0,
+  //       item.expense_forecasts?.labor_expense?.toFixed(2) || 0,
+  //       item.expense_forecasts?.utilities_expense?.toFixed(2) || 0,
+  //       item.expense_forecasts?.maintenance_expense?.toFixed(2) || 0,
+  //       item.expense_forecasts?.chemicals_expense?.toFixed(2) || 0,
+  //       item.expense_forecasts?.admin_expense?.toFixed(2) || 0
+  //     ].join(','))
+  //   ].join('\n');
+  // };
 
   const getChartData = () => {
     if (!forecastData?.forecast || !Array.isArray(forecastData.forecast) || forecastData.forecast.length === 0) {
@@ -603,14 +603,19 @@ const SalesForecast = () => {
               <div className="text-center">
                 <p className="text-sm text-gray-500">Accuracy</p>
                 <p className="text-lg font-semibold text-green-600">
-                  {modelInfo.performance_metrics?.revenue_r2 ? 
-                    (modelInfo.performance_metrics.revenue_r2 * 100).toFixed(1) : 'N/A'}%
+                  {forecastData?.model_accuracy ? 
+                    (forecastData.model_accuracy * 100).toFixed(1) : 
+                    (modelInfo?.performance_metrics?.revenue_r2 ? 
+                      (modelInfo.performance_metrics.revenue_r2 * 100).toFixed(1) : 'N/A')}%
                 </p>
               </div>
               <div className="text-center">
                 <p className="text-sm text-gray-500">Last Updated</p>
                 <p className="text-sm font-medium text-gray-900">
-                  {new Date(modelInfo.created_at).toLocaleDateString()}
+                  {forecastData?.last_updated ? 
+                    new Date(forecastData.last_updated).toLocaleDateString() :
+                    (modelInfo?.created_at ? 
+                      new Date(modelInfo.created_at).toLocaleDateString() : 'N/A')}
                 </p>
               </div>
             </div>
