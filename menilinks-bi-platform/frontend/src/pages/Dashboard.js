@@ -14,10 +14,7 @@ import {
   ChartBarIcon, 
   CurrencyDollarIcon, 
   ArrowTrendingUpIcon, 
-  UsersIcon,
-  ExclamationTriangleIcon,
-  PlusIcon,
-  AdjustmentsHorizontalIcon
+  UsersIcon
 } from '@heroicons/react/24/outline';
 
 const Dashboard = () => {
@@ -36,11 +33,23 @@ const Dashboard = () => {
   
   const { user } = useSelector((state) => state.auth);
   
-  const [selectedTimeRange, setSelectedTimeRange] = useState('7d');
+  const [selectedTimeRange, setSelectedTimeRange] = useState('90d');
   const [selectedDashboard, setSelectedDashboard] = useState(null);
+  const [isTransitioning, setIsTransitioning] = useState(false);
+  const [cachedData, setCachedData] = useState(new Map());
+  const [requestTimeout, setRequestTimeout] = useState(null);
+  const [pendingRequests, setPendingRequests] = useState(new Set());
+
+  const timeRangeOptions = [
+    { value: '1d', label: 'Last 24 Hours' },
+    { value: '7d', label: 'Last 7 Days' },
+    { value: '30d', label: 'Last 30 Days' },
+    { value: '90d', label: 'Last 3 Months' },
+    { value: '1y', label: 'Last Year' },
+  ];
 
   useEffect(() => {
-    // Fetch initial data
+    // Fetch initial data only - no aggressive preloading
     dispatch(fetchDashboards());
     dispatch(fetchKPIs());
     dispatch(fetchWidgets());
@@ -61,25 +70,102 @@ const Dashboard = () => {
     }
   }, [dashboards, selectedDashboard, dispatch]);
 
-  const handleDashboardChange = (dashboard) => {
-    setSelectedDashboard(dashboard);
-    dispatch(setCurrentDashboard(dashboard));
-  };
+  // Cleanup timeout on unmount
+  useEffect(() => {
+    return () => {
+      if (requestTimeout) {
+        clearTimeout(requestTimeout);
+      }
+    };
+  }, [requestTimeout]);
 
-  const handleTimeRangeChange = (range) => {
+
+  const handleTimeRangeChange = async (range) => {
+    // Clear any pending timeout to prevent multiple rapid requests
+    if (requestTimeout) {
+      clearTimeout(requestTimeout);
+    }
+    
+    // Optimistic update - change UI immediately
     setSelectedTimeRange(range);
-    // Refetch data with new time range
-    dispatch(fetchKPIs({ timeRange: range }));
-    dispatch(fetchWidgets({ timeRange: range }));
-  };
+    setIsTransitioning(true);
+    
+    console.log(`🔄 Time range changed to: ${range}`);
+    
+    // Check cache first
+    const cacheKey = `dashboard_${range}`;
+    if (cachedData.has(cacheKey)) {
+      console.log('⚡ Using cached data for', range);
+      const cached = cachedData.get(cacheKey);
+      // Update Redux state with cached data
+      dispatch({ type: 'dashboard/fetchKPIs/fulfilled', payload: cached.kpis });
+      dispatch({ type: 'dashboard/fetchWidgets/fulfilled', payload: cached.widgets });
+      setIsTransitioning(false);
+      console.log('✅ Cached data loaded instantly');
+      return;
+    }
+    
+    // Throttle API requests to prevent database locks
+    const timeout = setTimeout(async () => {
+      // Check if request is already pending to prevent duplicates
+      const requestKey = `kpis_${range}`;
+      if (pendingRequests.has(requestKey)) {
+        console.log(`⏳ Request for ${range} already pending, skipping`);
+        setIsTransitioning(false);
+        return;
+      }
 
-  const timeRangeOptions = [
-    { value: '1d', label: 'Last 24 Hours' },
-    { value: '7d', label: 'Last 7 Days' },
-    { value: '30d', label: 'Last 30 Days' },
-    { value: '90d', label: 'Last 3 Months' },
-    { value: '1y', label: 'Last Year' },
-  ];
+      // Mark request as pending
+      setPendingRequests(prev => new Set(prev).add(requestKey));
+
+      try {
+        // Sequential fetch to reduce database load (instead of parallel)
+        const startTime = performance.now();
+        console.log(`🚀 Fetching fresh data for timeRange: ${range}`);
+        
+        // Fetch KPIs first, then widgets
+        const kpisResult = await dispatch(fetchKPIs({ timeRange: range }));
+        const widgetsResult = await dispatch(fetchWidgets({ timeRange: range }));
+        
+        const endTime = performance.now();
+        console.log(`⚡ Data fetch completed in ${(endTime - startTime).toFixed(2)}ms`);
+        
+        // Cache the results
+        const newCacheData = {
+          kpis: kpisResult.payload,
+          widgets: widgetsResult.payload,
+          timestamp: Date.now()
+        };
+        
+        setCachedData(prev => {
+          const newMap = new Map(prev);
+          newMap.set(cacheKey, newCacheData);
+          // Keep only last 3 time ranges in cache to reduce memory usage
+          if (newMap.size > 3) {
+            const firstKey = newMap.keys().next().value;
+            newMap.delete(firstKey);
+          }
+          return newMap;
+        });
+        
+        console.log(`💾 Cached data for ${range}`);
+        
+      } catch (error) {
+        console.error('❌ Error fetching dashboard data:', error);
+      } finally {
+        // Remove request from pending set
+        setPendingRequests(prev => {
+          const newSet = new Set(prev);
+          newSet.delete(requestKey);
+          return newSet;
+        });
+        setIsTransitioning(false);
+        console.log(`✅ Transition completed for ${range}`);
+      }
+    }, 300); // 300ms delay to throttle requests
+    
+    setRequestTimeout(timeout);
+  };
 
   if (loading) {
     return (
@@ -95,64 +181,15 @@ const Dashboard = () => {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">
-            Welcome back, {user?.first_name || 'User'}!
+            Welcome back, {user?.first_name || user?.firstName || 'Tebello'}!
           </h1>
           <p className="mt-1 text-sm text-gray-500">
             Here's what's happening with your business today.
           </p>
         </div>
         
-        <div className="mt-4 sm:mt-0 flex flex-col sm:flex-row gap-3">
-          {/* Time Range Selector */}
-          <select
-            value={selectedTimeRange}
-            onChange={(e) => handleTimeRangeChange(e.target.value)}
-            className="px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-          >
-            {timeRangeOptions.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-
-          {/* Dashboard Selector */}
-          {dashboards.length > 0 && (
-            <select
-              value={selectedDashboard?.id || ''}
-              onChange={(e) => {
-                const dashboard = dashboards.find(d => d.id === parseInt(e.target.value));
-                handleDashboardChange(dashboard);
-              }}
-              className="px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-            >
-              {dashboards.map((dashboard) => (
-                <option key={dashboard.id} value={dashboard.id}>
-                  {dashboard.name}
-                </option>
-              ))}
-            </select>
-          )}
-
-          {/* Action Buttons */}
-          <div className="flex gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              icon={AdjustmentsHorizontalIcon}
-            >
-              Customize
-            </Button>
-            <Button
-              variant="primary"
-              size="sm"
-              icon={PlusIcon}
-            >
-              Add Widget
-            </Button>
-          </div>
-        </div>
       </div>
+
 
       {/* KPI Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
@@ -175,8 +212,10 @@ const Dashboard = () => {
       <DashboardComponent
         dashboard={currentDashboard}
         timeRange={selectedTimeRange}
+        onTimeRangeChange={handleTimeRangeChange}
         widgets={widgets}
-        loading={widgetLoading}
+        loading={widgetLoading || isTransitioning}
+        isTransitioning={isTransitioning}
       />
 
       {/* Quick Actions */}
