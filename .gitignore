@@ -1,0 +1,48 @@
+# Node modules and cache
+node_modules/
+.cache/
+*/node_modules/.cache/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Database files
+*.sqlite3
+db.sqlite3
+
+# ML Models (large binary files)
+*.joblib
+*.pkl
+*.h5
+*.model
+
+# Media and temporary files
+media/temp_uploads/
+media/generated_reports/
+
+# Logs
+*.log
+logs/
+
+# Environment
+.env
+.env.local
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Build artifacts
+build/
+dist/
+*.egg-info/
+
