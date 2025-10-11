@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EmailJS Test</title>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+</head>
+<body>
+    <h1>EmailJS Test</h1>
+    <button onclick="testEmailJS()">Send Test Email</button>
+    <div id="result"></div>
+
+    <script>
+        // Initialize EmailJS
+        emailjs.init('nMUp9aNzoppox_mR7');
+        
+        async function testEmailJS() {
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = 'Sending email...';
+            
+            try {
+                const templateParams = {
+                    to_email: 'tebogo2004sebopela@gmail.com',
+                    to_name: 'Tebogo',
+                    verification_code: '123456',
+                    platform_name: 'Menilinks BI Platform',
+                    support_email: 'support@menilinks.com',
+                    expiry_minutes: 15,
+                    login_url: window.location.origin + '/login'
+                };
+                
+                console.log('Sending with params:', templateParams);
+                
+                const result = await emailjs.send(
+                    'service_mxfg7nm',
+                    'template_6clrpg4',
+                    templateParams,
+                    'nMUp9aNzoppox_mR7'
+                );
+                
+                console.log('EmailJS result:', result);
+                resultDiv.innerHTML = `✅ Email sent successfully! Status: ${result.status}`;
+                
+            } catch (error) {
+                console.error('EmailJS error:', error);
+                resultDiv.innerHTML = `❌ Email failed: ${error.text || error.message}`;
+            }
+        }
+    </script>
+</body>
+</html>
+
