@@ -99,7 +99,7 @@ class ProjectPredictionService:
         
         if use_ml_models and self.duration_model is not None and self.cost_model is not None:
             try:
-                result = self._predict_with_ml_model(task_type, load_count, material_status, start_date)
+                result = self._predict_with_regular_ml_models(task_type, load_count, material_status, start_date)
                 
                 # Apply realistic constraints to the results
                 duration, cost = result
@@ -128,9 +128,106 @@ class ProjectPredictionService:
                 return duration, cost
                 
             except Exception as e:
+                print(f"Error using regular ML models: {e}")
                 return self._predict_fallback(task_type, load_count, material_status, start_date)
         else:
             return self._predict_fallback(task_type, load_count, material_status, start_date)
+    
+    def _predict_with_regular_ml_models(self, task_type, load_count, material_status, start_date):
+        """
+        Use the regular ML models for predictions with proper feature engineering
+        """
+        try:
+            # Create a DataFrame with the input features
+            import pandas as pd
+            import numpy as np
+            
+            # Parse start date
+            if isinstance(start_date, str):
+                start_date = pd.to_datetime(start_date)
+            
+            # Calculate basic features
+            cost_per_load = 5000  # Default cost per load
+            load_density = load_count / max(1, 25)  # Assume 25 loads per day capacity
+            cost_per_day = cost_per_load * min(load_count, 25)  # Cost for one day's capacity
+            
+            # Create base features
+            features = {
+                'Load_Count': load_count,
+                'Cost_per_Load': cost_per_load,
+                'Load_Density': load_density,
+                'Cost_per_Day': cost_per_day,
+                'Material_Status_Code': 1 if material_status == 'Crushed' else 2 if material_status == 'Uncrushed' else 3
+            }
+            
+            # Create interaction features based on model_info.json
+            task_material_combinations = [
+                f'Load_Type_Interaction_Task_Type_{task_type}_Material_Status_{material_status}'
+            ]
+            
+            # Initialize all interaction features to 0
+            interaction_features = {
+                'Load_Type_Interaction_Task_Type_Loading_Material_Status_Tailings': 0,
+                'Load_Type_Interaction_Task_Type_Loading_Material_Status_Uncrushed': 0,
+                'Load_Type_Interaction_Task_Type_Quality Testing_Material_Status_Tailings': 0,
+                'Load_Type_Interaction_Task_Type_Quality Testing_Material_Status_Uncrushed': 0,
+                'Load_Type_Interaction_Task_Type_Transport_Material_Status_Tailings': 0,
+                'Load_Type_Interaction_Task_Type_Transport_Material_Status_Uncrushed': 0,
+                'Load_Type_Interaction_Task_Type_Washing_Material_Status_Tailings': 0,
+                'Load_Type_Interaction_Task_Type_Washing_Material_Status_Uncrushed': 0,
+                'Load_Type_Interaction_Task_Type_Weighing_Material_Status_Tailings': 0,
+                'Load_Type_Interaction_Task_Type_Weighing_Material_Status_Uncrushed': 0,
+            }
+            
+            # Set the appropriate interaction feature to 1
+            interaction_key = f'Load_Type_Interaction_Task_Type_{task_type}_Material_Status_{material_status}'
+            if interaction_key in interaction_features:
+                interaction_features[interaction_key] = 1
+            
+            # Combine all features
+            all_features = {**features, **interaction_features}
+            
+            # Create DataFrame with features in the correct order
+            feature_names = [
+                'Load_Count', 'Cost_per_Load', 'Load_Density', 'Cost_per_Day',
+                'Load_Type_Interaction_Task_Type_Loading_Material_Status_Tailings',
+                'Load_Type_Interaction_Task_Type_Loading_Material_Status_Uncrushed',
+                'Load_Type_Interaction_Task_Type_Quality Testing_Material_Status_Tailings',
+                'Load_Type_Interaction_Task_Type_Quality Testing_Material_Status_Uncrushed',
+                'Load_Type_Interaction_Task_Type_Transport_Material_Status_Tailings',
+                'Load_Type_Interaction_Task_Type_Transport_Material_Status_Uncrushed',
+                'Load_Type_Interaction_Task_Type_Washing_Material_Status_Tailings',
+                'Load_Type_Interaction_Task_Type_Washing_Material_Status_Uncrushed',
+                'Load_Type_Interaction_Task_Type_Weighing_Material_Status_Tailings',
+                'Load_Type_Interaction_Task_Type_Weighing_Material_Status_Uncrushed',
+                'Material_Status_Code'
+            ]
+            
+            # Create feature array in correct order
+            feature_array = np.array([[all_features[name] for name in feature_names]])
+            
+            # Load scalers
+            duration_scaler_path = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), 'ML_projpredic', 'duration_scaler.joblib')
+            cost_scaler_path = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), 'ML_projpredic', 'cost_scaler.joblib')
+            
+            if os.path.exists(duration_scaler_path) and os.path.exists(cost_scaler_path):
+                duration_scaler = joblib.load(duration_scaler_path)
+                cost_scaler = joblib.load(cost_scaler_path)
+                
+                # Scale features
+                scaled_features = duration_scaler.transform(feature_array)
+                
+                # Make predictions
+                duration = self.duration_model.predict(scaled_features)[0]
+                cost = self.cost_model.predict(scaled_features)[0]
+                
+                return float(duration), float(cost)
+            else:
+                raise Exception("Scalers not found")
+                
+        except Exception as e:
+            print(f"Error in regular ML model prediction: {e}")
+            raise e
     
     def _predict_with_ml_model(self, task_type, load_count, material_status, start_date):
         """
@@ -154,7 +251,11 @@ class ProjectPredictionService:
             similar_projects = self.df[self.df['Task_Type'] == task_type]
             if len(similar_projects) > 0:
                 avg_duration = similar_projects['Duration_Days'].mean()
-                avg_cost_per_load = similar_projects['Cost_ZAR'].sum() / similar_projects['Load_Count'].sum()
+                # Use Actual_Cost_ZAR if available, otherwise fall back to Estimated_Cost_ZAR
+                cost_column = 'Actual_Cost_ZAR' if 'Actual_Cost_ZAR' in similar_projects.columns else 'Estimated_Cost_ZAR'
+                if cost_column not in similar_projects.columns:
+                    cost_column = 'Cost_ZAR'  # Fallback to original column name
+                avg_cost_per_load = float(similar_projects[cost_column].sum()) / float(similar_projects['Load_Count'].sum())
                 
                 # Ensure duration is realistic based on actual data patterns
                 min_duration = max(1, avg_duration * 0.4)  # Allow shorter projects
@@ -177,9 +278,10 @@ class ProjectPredictionService:
                 'Uncrushed': 1.1,
                 'Tailings': 1.2
             }
-            cost *= material_multipliers.get(material_status, 1.0)
+            cost *= float(material_multipliers.get(material_status, 1.0))
 
             # Deterministic duration baseline based on task-specific throughput (loads per day)
+            # Use fractional days with a 0.5-day floor to allow same-day predictions
             import math
             task_throughput_loads_per_day = {
                 'Loading': 25,
@@ -190,8 +292,9 @@ class ProjectPredictionService:
                 'Quality Testing': 35
             }
             throughput = task_throughput_loads_per_day.get(task_type, 25)
-            baseline_duration = math.ceil(load_count / max(1, throughput))
-            baseline_duration *= material_multipliers.get(material_status, 1.0)
+            baseline_duration = (float(load_count) / max(1, throughput)) * float(material_multipliers.get(material_status, 1.0))
+            # Round to one decimal for stability and floor at 0.5 day
+            baseline_duration = max(0.5, round(baseline_duration, 1))
             duration = max(duration, baseline_duration)
             
             min_cost_per_load = {
@@ -247,13 +350,18 @@ class ProjectPredictionService:
                 'Quality Testing': 35
             }
             throughput = task_throughput_loads_per_day.get(task_type, 25)
-            base_days = math.ceil(load_count / max(1, throughput))
-            duration = base_days * material_multipliers.get(material_status, 1.0)
+            base_days = math.ceil(float(load_count) / max(1, throughput))
+            duration = base_days * float(material_multipliers.get(material_status, 1.0))
             duration = min(max(1, duration), 365)
             
             # Calculate cost based on actual historical cost per load
-            total_cost = similar_projects['Cost_ZAR'].sum()
-            total_loads = similar_projects['Load_Count'].sum()
+            # Use Actual_Cost_ZAR if available, otherwise fall back to Estimated_Cost_ZAR
+            cost_column = 'Actual_Cost_ZAR' if 'Actual_Cost_ZAR' in similar_projects.columns else 'Estimated_Cost_ZAR'
+            if cost_column not in similar_projects.columns:
+                cost_column = 'Cost_ZAR'  # Fallback to original column name
+            
+            total_cost = float(similar_projects[cost_column].sum())
+            total_loads = float(similar_projects['Load_Count'].sum())
             cost_per_load = total_cost / total_loads if total_loads > 0 else 5000
             
             # Base cost calculation using actual cost per load
@@ -266,11 +374,11 @@ class ProjectPredictionService:
                 'Uncrushed': 1.1,  # Slightly higher cost for uncrushed
                 'Tailings': 1.2    # Higher cost for tailings processing
             }
-            cost = base_cost * material_multipliers.get(material_status, 1.0)
+            cost = base_cost * float(material_multipliers.get(material_status, 1.0))
             
             # Add duration factor (longer projects may have additional costs)
             # But keep this minimal to avoid over-inflation
-            duration_factor = 1 + (duration / 30) * 0.1  # 10% increase for very long projects
+            duration_factor = 1 + (float(duration) / 30) * 0.1  # 10% increase for very long projects
             cost *= duration_factor
             
             # Remove random variation to keep deterministic
@@ -335,15 +443,20 @@ class ProjectPredictionService:
         if len(filtered_df) == 0:
             return None
         
+        # Use Actual_Cost_ZAR if available, otherwise fall back to Estimated_Cost_ZAR
+        cost_column = 'Actual_Cost_ZAR' if 'Actual_Cost_ZAR' in filtered_df.columns else 'Estimated_Cost_ZAR'
+        if cost_column not in filtered_df.columns:
+            cost_column = 'Cost_ZAR'  # Fallback to original column name
+        
         stats = {
             'total_projects': len(filtered_df),
             'avg_duration': filtered_df['Duration_Days'].mean(),
-            'avg_cost': filtered_df['Cost_ZAR'].mean(),
+            'avg_cost': filtered_df[cost_column].mean(),
             'avg_load_count': filtered_df['Load_Count'].mean(),
             'min_duration': filtered_df['Duration_Days'].min(),
             'max_duration': filtered_df['Duration_Days'].max(),
-            'min_cost': filtered_df['Cost_ZAR'].min(),
-            'max_cost': filtered_df['Cost_ZAR'].max(),
+            'min_cost': filtered_df[cost_column].min(),
+            'max_cost': filtered_df[cost_column].max(),
         }
         
         return stats
