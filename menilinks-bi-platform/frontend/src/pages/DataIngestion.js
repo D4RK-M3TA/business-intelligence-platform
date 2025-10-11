@@ -41,7 +41,7 @@ const DataIngestion = () => {
     {
       id: 1,
       name: 'Project Database',
-      type: 'PostgreSQL',
+      type: 'SQLite',
       status: 'connected',
       lastSync: '2024-01-15 10:30:00',
       records: 15420
