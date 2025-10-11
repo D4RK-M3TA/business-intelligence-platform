@@ -13,6 +13,9 @@ from django.http import HttpResponse
 from django.template.loader import render_to_string
 from django.conf import settings
 try:
+    # Use non-interactive backend to avoid Tk/Tcl issues on servers
+    import matplotlib
+    matplotlib.use('Agg')
     import matplotlib.pyplot as plt
     import matplotlib.dates as mdates
     MATPLOTLIB_AVAILABLE = True
@@ -230,6 +233,9 @@ class VisualizationEngine:
         for item in config.data:
             x_data.append(item.get(config.x_axis))
             y_data.append(item.get(config.y_axis))
+        # Coerce axes to correct types to avoid categorical warnings
+        x_data = self._coerce_axis_data(x_data, prefer_datetime=True)
+        y_data = self._coerce_axis_data(y_data, prefer_numeric=True)
         
         # Create line plot
         ax.plot(x_data, y_data, marker='o', linewidth=2, markersize=6)
@@ -274,6 +280,8 @@ class VisualizationEngine:
         for item in config.data:
             x_data.append(item.get(config.x_axis))
             y_data.append(item.get(config.y_axis))
+        # Keep x categorical, but ensure y is numeric
+        y_data = self._coerce_axis_data(y_data, prefer_numeric=True)
         
         # Create bar plot
         bars = ax.bar(x_data, y_data, color=self.color_schemes['business'])
@@ -359,6 +367,8 @@ class VisualizationEngine:
         for item in config.data:
             x_data.append(item.get(config.x_axis))
             y_data.append(item.get(config.y_axis))
+        x_data = self._coerce_axis_data(x_data, prefer_datetime=True)
+        y_data = self._coerce_axis_data(y_data, prefer_numeric=True)
         
         # Create scatter plot
         ax.scatter(x_data, y_data, alpha=0.7, s=60, color=self.color_schemes['business'][0])
@@ -397,6 +407,8 @@ class VisualizationEngine:
         for item in config.data:
             x_data.append(item.get(config.x_axis))
             y_data.append(item.get(config.y_axis))
+        x_data = self._coerce_axis_data(x_data, prefer_datetime=True)
+        y_data = self._coerce_axis_data(y_data, prefer_numeric=True)
         
         # Create area plot
         ax.fill_between(x_data, y_data, alpha=0.7, color=self.color_schemes['business'][0])
@@ -725,3 +737,49 @@ class VisualizationEngine:
                     return False
         
         return True
+
+    def _coerce_axis_data(self, data: List[Any], prefer_datetime: bool = False, prefer_numeric: bool = False) -> List[Any]:
+        """Convert axis data to appropriate types to avoid Matplotlib categorical warnings.
+        - If prefer_datetime, try to parse ISO date strings to datetime objects.
+        - If prefer_numeric, try to cast numeric-like strings to floats.
+        Fallback to original values if parsing fails.
+        """
+        if not data:
+            return data
+        
+        # Attempt datetime first when requested
+        if prefer_datetime:
+            parsed = []
+            all_parsed = True
+            for v in data:
+                try:
+                    if isinstance(v, str):
+                        parsed.append(datetime.fromisoformat(v))
+                    else:
+                        parsed.append(v)
+                except Exception:
+                    all_parsed = False
+                    break
+            
+            if all_parsed and len(parsed) == len(data):
+                return parsed
+        
+        # Attempt numeric conversion if requested
+        if prefer_numeric:
+            parsed = []
+            for v in data:
+                try:
+                    # Convert string numbers to float
+                    if isinstance(v, str):
+                        parsed.append(float(v))
+                    elif isinstance(v, (int, float)):
+                        parsed.append(float(v))
+                    else:
+                        # If it's not convertible, keep original
+                        parsed.append(v)
+                except (ValueError, TypeError):
+                    # If conversion fails, keep original value
+                    parsed.append(v)
+            return parsed
+        
+        return data
