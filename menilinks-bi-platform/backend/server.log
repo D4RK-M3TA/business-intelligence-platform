@@ -1,0 +1,67 @@
+nohup: ignoring input
+INFO Watching for file changes with StatReloader
+INFO Loading existing ML models...
+INFO Loading data files...
+INFO Loaded 2192 chrome price records
+INFO Loaded 2673 project records
+INFO Loaded 1750 profit/expense records
+INFO Preprocessing data...
+INFO Removed 9 outliers (0.51%)
+INFO Preprocessed data shape: (1741, 33)
+INFO Fast models loaded successfully
+INFO ML module loaded successfully
+INFO /home/d4rk_m3ta/Desktop/COSC300 BI Platform/menilinks-bi-platform/backend/ml_models/views.py changed, reloading.
+Performing system checks...
+
+System check identified no issues (0 silenced).
+October 08, 2025 - 05:43:34
+Django version 4.2.7, using settings 'menilinks_bi.settings'
+Starting development server at http://127.0.0.1:8000/
+Quit the server with CONTROL-C.
+
+INFO Watching for file changes with StatReloader
+INFO Loading existing ML models...
+INFO Loading data files...
+INFO Loaded 2192 chrome price records
+INFO Loaded 2673 project records
+INFO Loaded 1750 profit/expense records
+INFO Preprocessing data...
+INFO Removed 9 outliers (0.51%)
+INFO Preprocessed data shape: (1741, 33)
+INFO Fast models loaded successfully
+INFO ML module loaded successfully
+INFO "GET /api/v1/auth/profile/ HTTP/1.1" 200 165
+INFO "GET /api/v1/dashboard/dashboards/ HTTP/1.1" 200 364
+INFO "GET /api/v1/dashboard/kpis/ HTTP/1.1" 200 2021
+INFO "GET /api/v1/dashboard/widgets/ HTTP/1.1" 200 1188
+INFO "GET /api/v1/reports/reports/ HTTP/1.1" 200 8150
+INFO "POST /api/v1/ml/project-prediction/ HTTP/1.1" 200 302
+INFO "GET /api/v1/churn/recommendations/ HTTP/1.1" 200 31280
+INFO Churn model loaded successfully
+INFO Churn model loaded successfully
+INFO "GET /api/v1/churn/health/ HTTP/1.1" 200 150
+INFO "GET /api/v1/analytics/data/performance-metrics/?timeRange=90d HTTP/1.1" 200 462
+INFO "GET /api/v1/churn/predictions/ HTTP/1.1" 200 2160
+INFO "GET /api/v1/churn/alerts/ HTTP/1.1" 200 52
+INFO "GET /api/v1/analytics/data/kpi-summary/?timeRange=90d HTTP/1.1" 200 1015
+INFO "GET /api/v1/reports/reports/ HTTP/1.1" 200 8150
+INFO "GET /api/v1/churn/retention-actions/ HTTP/1.1" 200 52
+INFO "GET /api/v1/analytics/data/trend-analysis/?timeRange=90d HTTP/1.1" 200 1454
+INFO "GET /api/v1/churn/dashboard/ HTTP/1.1" 200 2210
+INFO "GET /api/v1/churn/health/ HTTP/1.1" 200 150
+INFO "GET /api/v1/churn/recommendations/ HTTP/1.1" 200 31280
+INFO "GET /api/v1/churn/predictions/ HTTP/1.1" 200 2160
+INFO "GET /api/v1/churn/alerts/ HTTP/1.1" 200 52
+INFO "GET /api/v1/churn/retention-actions/ HTTP/1.1" 200 52
+INFO "GET /api/v1/churn/dashboard/ HTTP/1.1" 200 2210
+INFO "GET /api/v1/churn/customers/ HTTP/1.1" 200 2529
+INFO Churn model loaded successfully
+ERROR Error in predict_customers: 'Customer'
+ERROR Error in predict_customers: 'Customer'
+WARNING Bad Request: /api/v1/churn/predict/
+WARNING "POST /api/v1/churn/predict/ HTTP/1.1" 400 196
+INFO Churn model loaded successfully
+ERROR Error in predict_customers: 'Customer'
+ERROR Error in predict_customers: 'Customer'
+WARNING Bad Request: /api/v1/churn/predict/
+WARNING "POST /api/v1/churn/predict/ HTTP/1.1" 400 196

@@ -1,32 +1,83 @@
 {
-  "retrained_at": "2025-10-03T08:26:51.465136",
-  "scikit_learn_version": "1.7.2",
-  "feature_names_profit": [
-    "Quantity_KG",
-    "Sale_Price_per_KG",
-    "Cost_Price_per_KG",
-    "Labor_Expense",
-    "Utilities_Expense",
-    "Maintenance_Expense",
-    "Chemicals_Expense",
-    "Admin_Expense"
-  ],
-  "feature_names_duration": [
-    "Load_Count",
-    "Start_Month",
-    "Start_Year",
-    "Start_Day_of_Week",
-    "Start_Quarter",
-    "Material_Status_encoded"
-  ],
-  "profit_metrics": {
-    "mse": 994290305891.086,
-    "r2": 0.9804045349253245,
-    "mae": 609398.1675801342
-  },
-  "duration_metrics": {
-    "mse": 27.009672451658695,
-    "r2": 0.1062561144861569,
-    "mae": 4.1824862527645585
-  }
+    "scikit_learn_version": "1.7.2",
+    "retraining_date": "2025-10-07T07:58:27.822750",
+    "profit_metrics": {
+        "mse": 6914874821.426247,
+        "r2": 0.9924912171288044,
+        "mae": 25922.06330728973,
+        "features": [
+            "Load_Count",
+            "Cost_per_Load",
+            "Month",
+            "Year",
+            "Day_of_Week",
+            "Quarter",
+            "Task_Type_Loading",
+            "Task_Type_Quality Testing",
+            "Task_Type_Transport",
+            "Task_Type_Washing",
+            "Task_Type_Weighing",
+            "Material_Status_Tailings",
+            "Material_Status_Uncrushed",
+            "Load_Range_21-50",
+            "Load_Range_51-100"
+        ]
+    },
+    "duration_metrics": {
+        "mse": 26.26752785046729,
+        "r2": 0.1271639254794582,
+        "mae": 4.080897196261682,
+        "features": [
+            "Load_Count",
+            "Cost_per_Load",
+            "Month",
+            "Year",
+            "Day_of_Week",
+            "Quarter",
+            "Task_Type_Loading",
+            "Task_Type_Quality Testing",
+            "Task_Type_Transport",
+            "Task_Type_Washing",
+            "Task_Type_Weighing",
+            "Material_Status_Tailings",
+            "Material_Status_Uncrushed",
+            "Load_Range_21-50",
+            "Load_Range_51-100"
+        ]
+    },
+    "sales_forecasting_retrained": false,
+    "feature_names_profit": [
+        "Load_Count",
+        "Cost_per_Load",
+        "Month",
+        "Year",
+        "Day_of_Week",
+        "Quarter",
+        "Task_Type_Loading",
+        "Task_Type_Quality Testing",
+        "Task_Type_Transport",
+        "Task_Type_Washing",
+        "Task_Type_Weighing",
+        "Material_Status_Tailings",
+        "Material_Status_Uncrushed",
+        "Load_Range_21-50",
+        "Load_Range_51-100"
+    ],
+    "feature_names_duration": [
+        "Load_Count",
+        "Cost_per_Load",
+        "Month",
+        "Year",
+        "Day_of_Week",
+        "Quarter",
+        "Task_Type_Loading",
+        "Task_Type_Quality Testing",
+        "Task_Type_Transport",
+        "Task_Type_Washing",
+        "Task_Type_Weighing",
+        "Material_Status_Tailings",
+        "Material_Status_Uncrushed",
+        "Load_Range_21-50",
+        "Load_Range_51-100"
+    ]
 }
