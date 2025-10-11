@@ -187,24 +187,44 @@ def enhanced_sales_forecast(request):
         # Get enhanced forecast
         from .services import EnhancedSalesForecastingService
         forecast_service = EnhancedSalesForecastingService()
-        
+
+        # Helper to normalize result from service calls
+        def _normalize_result(service_result):
+            if isinstance(service_result, tuple):
+                data, error = service_result
+                return data, error
+            # Some service methods return a dict directly
+            return service_result, None
+
+        # Try preferred path first, then fall back to DB-backed forecast for consistency
+        result, error = (None, None)
         if include_analysis:
-            result = forecast_service.forecast_sales_with_analysis(periods, request.user)
-        else:
-            result = forecast_service.forecast_sales(periods, request.user)
-            if isinstance(result, tuple):
-                data, error = result
-            if error:
-                return Response(
-                    {'error': error},
-                    status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            result, error = _normalize_result(
+                forecast_service.forecast_sales_with_analysis(periods, request.user)
+            )
+            # If enhanced (CSV) path fails, fall back to DB-backed forecast
+            if error or not result:
+                result, error = _normalize_result(
+                    forecast_service.forecast_sales(periods, request.user)
                 )
-                result = {'forecast': data}
-            elif result and 'forecast' in result:
-                # Already has forecast key
-                pass
-            else:
-                result = {'forecast': result}
+        else:
+            result, error = _normalize_result(
+                forecast_service.forecast_sales(periods, request.user)
+            )
+
+        if error:
+            return Response(
+                {'error': error},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
+        
+        # Ensure structure
+        if result and 'forecast' in result:
+            pass
+        elif isinstance(result, list):
+            result = {'forecast': result}
+        else:
+            result = {'forecast': result or []}
         
         # Ensure the response always has a 'forecast' key with proper structure
         if 'forecast' not in result:
@@ -229,6 +249,16 @@ def enhanced_sales_forecast(request):
         # Ensure forecast is a list
         if not isinstance(result.get('forecast'), list):
             result['forecast'] = []
+        
+        # Generate real-time report when sales forecast model is run
+        try:
+            from reporting.services import MLReportGenerator
+            report_generator = MLReportGenerator()
+            user = request.user if hasattr(request, 'user') and request.user.is_authenticated else None
+            report = report_generator.generate_sales_forecast_report(user)
+            print(f"Real-time sales forecast report generated: {report.name} (ID: {report.id})")
+        except Exception as report_error:
+            print(f"Failed to generate real-time sales forecast report: {report_error}")
         
         return Response(result)
         
@@ -717,15 +747,32 @@ def project_prediction(request):
         # Generate recommendations based on actual database data
         recommendations = generate_recommendations(task_type, material_status, load_count, duration, cost)
         
-        # Compute integer duration and predicted end date for consistency
+        # Generate real-time report when model is run
+        try:
+            from reporting.services import MLReportGenerator
+            from django.contrib.auth.models import User
+            
+            report_generator = MLReportGenerator()
+            # Get admin user for report generation since endpoint doesn't require auth
+            user = User.objects.get(username='admin')
+            report = report_generator.generate_project_cost_report(user)
+            print(f"Real-time report generated: {report.name} (ID: {report.id})")
+        except Exception as report_error:
+            print(f"Failed to generate real-time report: {report_error}")
+            import traceback
+            traceback.print_exc()
+        
+        # Compute fractional duration and same-day end date when < 1 day
         from datetime import timedelta
-        predicted_duration_days = int(round(float(duration)))
-        predicted_end_date = (start_date + timedelta(days=predicted_duration_days)).strftime('%Y-%m-%d')
+        predicted_duration_days = round(float(duration), 1)
+        add_days = 0 if predicted_duration_days < 1.0 else int(round(predicted_duration_days))
+        predicted_end_date = (start_date + timedelta(days=add_days)).strftime('%Y-%m-%d')
         
         # Prepare response
         response_data = {
             'predictedDuration': predicted_duration_days,
             'predictedEndDate': predicted_end_date,
+            'sameDay': predicted_duration_days < 1.0,
             'predictedCost': round(cost, 2),
             'durationConfidence': duration_confidence,
             'costConfidence': cost_confidence,
