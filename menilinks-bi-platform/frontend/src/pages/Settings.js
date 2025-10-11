@@ -9,7 +9,6 @@ import {
   BellIcon,
   ShieldCheckIcon,
   CircleStackIcon,
-  PaintBrushIcon,
   GlobeAltIcon,
   KeyIcon,
   EyeIcon,
@@ -30,24 +29,43 @@ const Settings = () => {
   const [show2FAModal, setShow2FAModal] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [passwordVisible, setPasswordVisible] = useState(false);
+  const [deleteConfirmation, setDeleteConfirmation] = useState('');
   const [formData, setFormData] = useState({
-    firstName: user?.firstName || 'John',
-    lastName: user?.lastName || 'Doe',
-    email: user?.email || 'john.doe@company.com',
-    phone: '+1 (555) 123-4567',
-    department: 'Engineering',
-    role: 'Senior Developer',
-    timezone: 'America/New_York',
+    firstName: user?.first_name || user?.firstName || 'Tebello',
+    lastName: user?.last_name || user?.lastName || 'Mokwena',
+    email: user?.email || 'tebello.mokwena@menilinks.co.za',
+    phone: '+27 82 123 4567',
+    department: 'Mining Operations',
+    role: 'Data Analyst',
+    location: 'Polokwane, Limpopo',
+    timezone: 'Africa/Johannesburg',
     language: 'en',
-    theme: 'light',
     emailNotifications: true,
     pushNotifications: true,
     smsNotifications: false,
     weeklyReports: true,
     monthlyReports: true,
     alertsEnabled: true,
-    twoFactorEnabled: false
+    twoFactorEnabled: false,
+    mlModelNotifications: true,
+    dataSourceAlerts: true,
+    anomalyDetections: true,
+    projectPredictions: true,
+    costOptimizationAlerts: true
   });
+
+  // Update form data when user data changes
+  useEffect(() => {
+    if (user) {
+      setFormData(prev => ({
+        ...prev,
+        firstName: user.first_name || user.firstName || prev.firstName,
+        lastName: user.last_name || user.lastName || prev.lastName,
+        email: user.email || prev.email,
+        username: user.username || prev.username
+      }));
+    }
+  }, [user]);
 
   const [passwordForm, setPasswordForm] = useState({
     current: '',
@@ -73,8 +91,7 @@ const Settings = () => {
     { id: 'preferences', label: 'Preferences', icon: Cog6ToothIcon },
     { id: 'notifications', label: 'Notifications', icon: BellIcon },
     { id: 'security', label: 'Security', icon: ShieldCheckIcon },
-    { id: 'integrations', label: 'Integrations', icon: CircleStackIcon },
-    { id: 'appearance', label: 'Appearance', icon: PaintBrushIcon }
+    { id: 'integrations', label: 'Integrations', icon: CircleStackIcon }
   ];
 
   const handleInputChange = (field, value) => {
@@ -119,7 +136,6 @@ const Settings = () => {
         body: JSON.stringify({
           timezone: formData.timezone,
           language: formData.language,
-          theme: formData.theme,
           weekly_reports: formData.weeklyReports,
           monthly_reports: formData.monthlyReports,
         }),
@@ -218,18 +234,45 @@ const Settings = () => {
   };
 
   const handleDeleteAccount = async () => {
+    if (deleteConfirmation !== 'DELETE') {
+      toast.error('Please type "DELETE" to confirm account deletion');
+      return;
+    }
+
     setLoading(true);
-    // Simulate API call
-    setTimeout(() => {
-      setLoading(false);
+    try {
+      const resp = await fetch('/api/v1/auth/profile/delete/', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ confirmation: deleteConfirmation }),
+        credentials: 'include',
+      });
+      
+      if (!resp.ok) {
+        const errorData = await resp.json().catch(() => ({}));
+        throw new Error(errorData.detail || 'Failed to delete account');
+      }
+      
+      const result = await resp.json();
       setShowDeleteModal(false);
-      toast.success('Account deletion request submitted');
-    }, 1000);
+      setDeleteConfirmation('');
+      toast.success(result.detail || 'Account deleted successfully');
+      
+      // Redirect to login page after successful deletion
+      setTimeout(() => {
+        window.location.href = '/login';
+      }, 2000);
+      
+    } catch (e) {
+      toast.error(e.message || 'Failed to delete account');
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleTestConnection = async (integration) => {
     try {
-      if (integration === 'PostgreSQL') {
+      if (integration === 'SQLite') {
         const resp = await fetch('/api/v1/database/api/status/');
         if (!resp.ok) throw new Error('Status endpoint error');
         const data = await resp.json();
@@ -258,7 +301,7 @@ const Settings = () => {
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Settings</h1>
           <p className="mt-1 text-sm text-gray-500">
-            Manage your account settings and preferences
+            Manage your Menilinks Mining BI Platform account and mining operations preferences
           </p>
         </div>
       </div>
@@ -292,7 +335,7 @@ const Settings = () => {
             <Card className="p-6">
               <div className="mb-6">
                 <h3 className="text-lg font-semibold text-gray-900">Profile Information</h3>
-                <p className="text-sm text-gray-500">Update your personal information and contact details</p>
+                <p className="text-sm text-gray-500">Update your mining operations profile and contact details</p>
               </div>
 
               <div className="space-y-6">
@@ -357,12 +400,14 @@ const Settings = () => {
                       onChange={(e) => handleInputChange('department', e.target.value)}
                       className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                     >
-                      <option>Engineering</option>
-                      <option>Marketing</option>
-                      <option>Sales</option>
-                      <option>Finance</option>
-                      <option>HR</option>
-                      <option>Operations</option>
+                      <option>Mining Operations</option>
+                      <option>Data Analytics</option>
+                      <option>Quality Control</option>
+                      <option>Project Management</option>
+                      <option>Maintenance</option>
+                      <option>Safety & Compliance</option>
+                      <option>Finance & Accounting</option>
+                      <option>Human Resources</option>
                     </select>
                   </div>
                   <div>
@@ -373,6 +418,26 @@ const Settings = () => {
                       value={formData.role}
                       onChange={(e) => handleInputChange('role', e.target.value)}
                     />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Location
+                    </label>
+                    <select
+                      value={formData.location}
+                      onChange={(e) => handleInputChange('location', e.target.value)}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    >
+                      <option>Polokwane, Limpopo</option>
+                      <option>Johannesburg, Gauteng</option>
+                      <option>Cape Town, Western Cape</option>
+                      <option>Durban, KwaZulu-Natal</option>
+                      <option>Pretoria, Gauteng</option>
+                      <option>Port Elizabeth, Eastern Cape</option>
+                      <option>Bloemfontein, Free State</option>
+                      <option>Nelspruit, Mpumalanga</option>
+                      <option>Kimberley, Northern Cape</option>
+                    </select>
                   </div>
                 </div>
 
@@ -407,11 +472,11 @@ const Settings = () => {
                       onChange={(e) => handleInputChange('timezone', e.target.value)}
                       className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                     >
-                      <option value="America/New_York">Eastern Time (ET)</option>
-                      <option value="America/Chicago">Central Time (CT)</option>
-                      <option value="America/Denver">Mountain Time (MT)</option>
-                      <option value="America/Los_Angeles">Pacific Time (PT)</option>
+                      <option value="Africa/Johannesburg">South Africa Standard Time (SAST)</option>
+                      <option value="Africa/Cape_Town">Cape Town Time</option>
+                      <option value="Africa/Durban">Durban Time</option>
                       <option value="UTC">UTC</option>
+                      <option value="Europe/London">London Time (GMT)</option>
                     </select>
                   </div>
                   <div>
@@ -433,12 +498,12 @@ const Settings = () => {
                 </div>
 
                 <div>
-                  <h4 className="text-sm font-medium text-gray-900 mb-4">Report Preferences</h4>
+                  <h4 className="text-sm font-medium text-gray-900 mb-4">Mining Operations Reports</h4>
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
                       <div>
-                        <p className="text-sm font-medium text-gray-900">Weekly Reports</p>
-                        <p className="text-sm text-gray-500">Receive weekly performance summaries</p>
+                        <p className="text-sm font-medium text-gray-900">Weekly Mining Reports</p>
+                        <p className="text-sm text-gray-500">Receive weekly chrome processing and production summaries</p>
                       </div>
                       <input
                         type="checkbox"
@@ -449,8 +514,8 @@ const Settings = () => {
                     </div>
                     <div className="flex items-center justify-between">
                       <div>
-                        <p className="text-sm font-medium text-gray-900">Monthly Reports</p>
-                        <p className="text-sm text-gray-500">Receive monthly analytics reports</p>
+                        <p className="text-sm font-medium text-gray-900">Monthly Analytics Reports</p>
+                        <p className="text-sm text-gray-500">Receive monthly BI analytics and performance reports</p>
                       </div>
                       <input
                         type="checkbox"
@@ -526,8 +591,68 @@ const Settings = () => {
                 </div>
 
                 <div>
-                  <h4 className="text-sm font-medium text-gray-900 mb-4">Alert Types</h4>
+                  <h4 className="text-sm font-medium text-gray-900 mb-4">Mining Operations Alerts</h4>
                   <div className="space-y-3">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="text-sm font-medium text-gray-900">ML Model Notifications</p>
+                        <p className="text-sm text-gray-500">Alerts for ML model predictions and updates</p>
+                      </div>
+                      <input
+                        type="checkbox"
+                        checked={formData.mlModelNotifications}
+                        onChange={(e) => handleInputChange('mlModelNotifications', e.target.checked)}
+                        className="h-4 w-4 text-blue-600"
+                      />
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="text-sm font-medium text-gray-900">Data Source Alerts</p>
+                        <p className="text-sm text-gray-500">Notifications for data ingestion and quality issues</p>
+                      </div>
+                      <input
+                        type="checkbox"
+                        checked={formData.dataSourceAlerts}
+                        onChange={(e) => handleInputChange('dataSourceAlerts', e.target.checked)}
+                        className="h-4 w-4 text-blue-600"
+                      />
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="text-sm font-medium text-gray-900">Anomaly Detection</p>
+                        <p className="text-sm text-gray-500">Alerts for unusual patterns in mining operations</p>
+                      </div>
+                      <input
+                        type="checkbox"
+                        checked={formData.anomalyDetections}
+                        onChange={(e) => handleInputChange('anomalyDetections', e.target.checked)}
+                        className="h-4 w-4 text-blue-600"
+                      />
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="text-sm font-medium text-gray-900">Project Predictions</p>
+                        <p className="text-sm text-gray-500">Notifications for project timeline and cost predictions</p>
+                      </div>
+                      <input
+                        type="checkbox"
+                        checked={formData.projectPredictions}
+                        onChange={(e) => handleInputChange('projectPredictions', e.target.checked)}
+                        className="h-4 w-4 text-blue-600"
+                      />
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="text-sm font-medium text-gray-900">Cost Optimization</p>
+                        <p className="text-sm text-gray-500">Alerts for cost reduction opportunities</p>
+                      </div>
+                      <input
+                        type="checkbox"
+                        checked={formData.costOptimizationAlerts}
+                        onChange={(e) => handleInputChange('costOptimizationAlerts', e.target.checked)}
+                        className="h-4 w-4 text-blue-600"
+                      />
+                    </div>
                     <div className="flex items-center justify-between">
                       <div>
                         <p className="text-sm font-medium text-gray-900">System Alerts</p>
@@ -590,7 +715,7 @@ const Settings = () => {
                     <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
                       <div>
                         <p className="text-sm font-medium text-gray-900">Current Session</p>
-                        <p className="text-sm text-gray-500">Chrome on Windows • New York, NY</p>
+                        <p className="text-sm text-gray-500">Chrome on Linux • Polokwane, Limpopo</p>
                       </div>
                       <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
                         Active
@@ -598,8 +723,17 @@ const Settings = () => {
                     </div>
                     <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
                       <div>
-                        <p className="text-sm font-medium text-gray-900">Mobile App</p>
-                        <p className="text-sm text-gray-500">iPhone • Last active 2 hours ago</p>
+                        <p className="text-sm font-medium text-gray-900">Mining Operations Dashboard</p>
+                        <p className="text-sm text-gray-500">Firefox • Last active 45 minutes ago</p>
+                      </div>
+                      <Button variant="ghost" size="sm">
+                        Revoke
+                      </Button>
+                    </div>
+                    <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                      <div>
+                        <p className="text-sm font-medium text-gray-900">Mobile Analytics App</p>
+                        <p className="text-sm text-gray-500">Android • Last active 1 day ago</p>
                       </div>
                       <Button variant="ghost" size="sm">
                         Revoke
@@ -649,15 +783,15 @@ const Settings = () => {
                           <CircleStackIcon className="h-6 w-6 text-blue-600" />
                         </div>
                         <div>
-                          <p className="text-sm font-medium text-gray-900">PostgreSQL Database</p>
+                          <p className="text-sm font-medium text-gray-900">SQLite Database</p>
                           <p className="text-sm text-gray-500">Connected • Last sync: 5 minutes ago</p>
                         </div>
                       </div>
                       <div className="flex space-x-2">
-                        <Button variant="ghost" size="sm" onClick={() => handleTestConnection('PostgreSQL')}>
+                        <Button variant="ghost" size="sm" onClick={() => handleTestConnection('SQLite')}>
                           Test
                         </Button>
-                        <Button variant="ghost" size="sm" onClick={() => handleDisconnectIntegration('PostgreSQL')}>
+                        <Button variant="ghost" size="sm" onClick={() => handleDisconnectIntegration('SQLite')}>
                           Disconnect
                         </Button>
                       </div>
@@ -724,81 +858,6 @@ const Settings = () => {
             </Card>
           )}
 
-          {activeTab === 'appearance' && (
-            <Card className="p-6">
-              <div className="mb-6">
-                <h3 className="text-lg font-semibold text-gray-900">Appearance</h3>
-                <p className="text-sm text-gray-500">Customize the look and feel of your dashboard</p>
-              </div>
-
-              <div className="space-y-6">
-                <div>
-                  <h4 className="text-sm font-medium text-gray-900 mb-4">Theme</h4>
-                  <div className="grid grid-cols-3 gap-4">
-                    <div
-                      className={`p-4 border-2 rounded-lg cursor-pointer ${
-                        formData.theme === 'light' ? 'border-blue-500' : 'border-gray-200'
-                      }`}
-                      onClick={() => handleInputChange('theme', 'light')}
-                    >
-                      <div className="h-16 bg-white border border-gray-200 rounded mb-2"></div>
-                      <p className="text-sm font-medium text-center">Light</p>
-                    </div>
-                    <div
-                      className={`p-4 border-2 rounded-lg cursor-pointer ${
-                        formData.theme === 'dark' ? 'border-blue-500' : 'border-gray-200'
-                      }`}
-                      onClick={() => handleInputChange('theme', 'dark')}
-                    >
-                      <div className="h-16 bg-gray-800 border border-gray-600 rounded mb-2"></div>
-                      <p className="text-sm font-medium text-center">Dark</p>
-                    </div>
-                    <div
-                      className={`p-4 border-2 rounded-lg cursor-pointer ${
-                        formData.theme === 'auto' ? 'border-blue-500' : 'border-gray-200'
-                      }`}
-                      onClick={() => handleInputChange('theme', 'auto')}
-                    >
-                      <div className="h-16 bg-gradient-to-r from-white to-gray-800 border border-gray-200 rounded mb-2"></div>
-                      <p className="text-sm font-medium text-center">Auto</p>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="flex justify-end">
-                  <Button variant="primary" onClick={async ()=>{
-                    try {
-                      // Persist preference server-side if supported
-                      await fetch('/api/v1/auth/profile/preferences/', {
-                        method: 'PUT',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ theme: formData.theme }),
-                        credentials: 'include',
-                      });
-                    } catch (e) { /* non-blocking */ }
-                    // Persist locally and apply immediately
-                    try {
-                      localStorage.setItem('ml_theme', formData.theme);
-                      if (formData.theme === 'dark') {
-                        document.documentElement.classList.add('dark');
-                      } else if (formData.theme === 'light') {
-                        document.documentElement.classList.remove('dark');
-                      } else {
-                        // auto: follow OS preference
-                        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-                        document.documentElement.classList.toggle('dark', prefersDark);
-                      }
-                      toast.success('Appearance saved');
-                    } catch (e) {
-                      toast.error('Failed to apply theme');
-                    }
-                  }}>
-                    Save Appearance
-                  </Button>
-                </div>
-              </div>
-            </Card>
-          )}
         </div>
       </div>
 
@@ -900,7 +959,11 @@ const Settings = () => {
             <label className="block text-sm font-medium text-gray-700 mb-2">
               Type "DELETE" to confirm
             </label>
-            <Input placeholder="DELETE" />
+            <Input 
+              placeholder="DELETE" 
+              value={deleteConfirmation}
+              onChange={(e) => setDeleteConfirmation(e.target.value)}
+            />
           </div>
           <div className="flex justify-end space-x-3">
             <Button variant="outline" onClick={() => setShowDeleteModal(false)}>
