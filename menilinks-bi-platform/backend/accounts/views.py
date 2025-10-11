@@ -131,10 +131,15 @@ class LoginView(APIView):
                         }, status=status.HTTP_401_UNAUTHORIZED)
                     
                     # Verify 2FA code
-                    if mfa_settings.email_otp == two_factor_code and mfa_settings.email_otp_expiry > timezone.now():
+                    if (mfa_settings.email_otp and 
+                        mfa_settings.email_otp == two_factor_code and 
+                        mfa_settings.email_otp_expiry and 
+                        mfa_settings.email_otp_expiry > timezone.now()):
                         # Clear the used OTP
                         mfa_settings.email_otp = ''
                         mfa_settings.save()
+                        # Invalidate cache after clearing OTP
+                        cache.delete(cache_key)
                     else:
                         return Response({'error': 'Invalid or expired 2FA code'}, status=status.HTTP_400_BAD_REQUEST)
             except MFASettings.DoesNotExist:
@@ -216,9 +221,8 @@ class Send2FACodeView(APIView):
             
             # Send email with 2FA code (optimized for speed)
             try:
-                subject = 'Your Menilinks BI Verification Code'
-                
                 # Optimized, concise email content for faster processing
+                subject = "Menilinks BI Platform - 2FA Verification Code"
                 message = f"""Your Menilinks BI Platform verification code: {code}
 
 This code expires in 15 minutes.
@@ -328,15 +332,20 @@ class Verify2FACodeView(APIView):
             if not mfa_settings.is_enabled:
                 return Response({'error': '2FA is not enabled for this user'}, status=status.HTTP_400_BAD_REQUEST)
             
-            if mfa_settings.email_otp != two_factor_code:
+            # Check if OTP exists and matches
+            if not mfa_settings.email_otp or mfa_settings.email_otp != two_factor_code:
                 return Response({'error': 'Invalid 2FA code'}, status=status.HTTP_400_BAD_REQUEST)
             
-            if mfa_settings.email_otp_expiry < timezone.now():
+            # Check if OTP has expired
+            if not mfa_settings.email_otp_expiry or mfa_settings.email_otp_expiry < timezone.now():
                 return Response({'error': '2FA code has expired'}, status=status.HTTP_400_BAD_REQUEST)
             
             # Clear the used OTP
             mfa_settings.email_otp = ''
             mfa_settings.save()
+            
+            # Invalidate cache after clearing OTP
+            cache.delete(cache_key)
             
             # Complete login
             login(request, user)
@@ -517,6 +526,38 @@ class RoleUsersView(APIView):
     
     def get(self, request, pk):
         return Response({'users': []})
+
+
+class DeleteAccountView(APIView):
+    """
+    Delete account view - permanently deletes the authenticated user's account
+    """
+    permission_classes = [permissions.IsAuthenticated]
+
+    @csrf_exempt
+    def delete(self, request):
+        """Delete the authenticated user's account permanently.
+        Expected payload: { "confirmation": "DELETE" }
+        """
+        confirmation = request.data.get('confirmation')
+        
+        if confirmation != 'DELETE':
+            return Response({
+                'detail': 'Must type "DELETE" to confirm account deletion'
+            }, status=status.HTTP_400_BAD_REQUEST)
+        
+        user = request.user
+        username = user.username
+        
+        # Log the deletion for audit purposes
+        print(f"Account deletion requested for user: {username} (ID: {user.id})")
+        
+        # Delete the user (this will cascade delete related data)
+        user.delete()
+        
+        return Response({
+            'detail': f'Account for user "{username}" has been permanently deleted'
+        }, status=status.HTTP_200_OK)
 
 
 class CloneRoleView(APIView):
