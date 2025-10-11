@@ -483,7 +483,7 @@ class BIChatbotService:
             # First, check if the query is relevant to our BI data
             if not self._is_query_relevant_to_bi_data(message):
                 return {
-                    'reply': "I can only help with business intelligence queries related to sales, expenses, customers, projects, and financial data. Please ask questions about your business metrics, KPIs, or data analysis.",
+                    'reply': "I'm a business intelligence assistant for the Menilinks Mining BI Platform. I can only help with questions related to:\n\n• **Financial Data**: Revenue, profit, costs, expenses, and budget analysis\n• **Sales & Customers**: Sales performance, customer analysis, and market trends\n• **Projects & Operations**: Project costs, duration predictions, and operational metrics\n• **Business KPIs**: Performance indicators, growth analysis, and benchmarking\n• **Data Analysis**: Reports, charts, forecasts, and what-if scenarios\n\nPlease ask me about your business data, metrics, or analysis needs instead of general knowledge questions.",
                     'sources': [],
                     'actions': [],
                     'model_version': '2.0',
@@ -673,7 +673,10 @@ class BIChatbotService:
             }
     
     def _handle_time_series_query(self, parsed_query: ParsedQuery, query_result: Dict[str, Any]) -> Dict[str, Any]:
-        """Handle time series queries with chart generation"""
+        """Handle time series queries with chart generation.
+        If there's only a single data point (e.g., a question like "for March 2024"),
+        prefer a bar/KPI style visualization over a line chart with one dot.
+        """
         try:
             data_points = query_result.get('data_points', [])
             
@@ -686,25 +689,40 @@ class BIChatbotService:
                     'data_available': False
                 }
             
-            # Generate chart
-            chart_config = ChartConfig(
-                chart_type='line',
-                title=f"{parsed_query.metrics[0].name.replace('_', ' ').title()} Trend",
-                x_axis='date',
-                y_axis='value',
-                data=data_points
-            )
+            # Choose chart type based on number of points
+            metric_title = parsed_query.metrics[0].name.replace('_', ' ').title()
+            if len(data_points) <= 1:
+                # Use a bar to make a single period visible
+                # Normalize x label for single point to a nice label (YYYY-MM)
+                single_point = data_points[0]
+                label = single_point.get('date') or 'Period'
+                chart_data = [{ 'label': label[:7] if isinstance(label, str) else label, 'value': single_point.get('value', 0) }]
+                chart_config = ChartConfig(
+                    chart_type='bar',
+                    title=f"{metric_title}",
+                    x_axis='label',
+                    y_axis='value',
+                    data=chart_data
+                )
+            else:
+                chart_config = ChartConfig(
+                    chart_type='line',
+                    title=f"{metric_title} Trend",
+                    x_axis='date',
+                    y_axis='value',
+                    data=data_points
+                )
             
             chart_result = self.visualization_engine.generate_chart(chart_config)
             
             # Format response
-            metric_name = parsed_query.metrics[0].name.replace('_', ' ').title()
+            metric_name = metric_title
             total_value = sum(point['value'] for point in data_points)
             
             reply = f"Here's the {metric_name} trend over time. Total: ZAR {total_value:,.2f}. "
             reply += f"Data points: {len(data_points)} periods."
             
-            return {
+            response = {
                 'reply': reply,
                 'sources': [f"Time series data for {metric_name}"],
                 'model_version': '2.0',
@@ -712,6 +730,11 @@ class BIChatbotService:
                 'visualizations': [chart_result] if chart_result['success'] else [],
                 'data_available': True
             }
+            # Add KPI style data when a single point
+            if len(data_points) == 1:
+                response['kpis'] = { metric_name: float(data_points[0].get('value', 0)) }
+            
+            return response
             
         except Exception as e:
             logger.error(f"Error handling time series query: {e}")
@@ -945,77 +968,149 @@ class BIChatbotService:
             r'\b(weather|temperature|rain|sunny|cloudy|forecast)\b',
             r'\b(what.*weather|how.*weather|is.*raining|is.*sunny)\b',
             
-            # General knowledge questions - political figures
-            r'\b(who.*is|what.*is|when.*was|where.*is)\b.*\b(mandela|einstein|shakespeare|president|prime minister|nelson|albert|william|jacob|zuma|trump|biden|obama|putin|xi|jinping)\b',
-            r'\b(tell.*me.*about|explain|define)\b.*\b(mandela|einstein|history|politics|science|art|music|shakespeare|president|jacob|zuma|trump|biden|obama|putin|xi|jinping)\b',
-            r'\b(about|information.*about)\b.*\b(einstein|mandela|shakespeare|president|history|politics|science|art|music|jacob|zuma|trump|biden|obama|putin|xi|jinping)\b',
+            # Political and government questions - Enhanced patterns
+            r'\b(who.*is|what.*is|when.*was|where.*is)\b.*\b(president|prime minister|minister|governor|mayor|leader)\b',
+            r'\b(who.*is|what.*is)\b.*\b(of|from)\b.*\b(south africa|usa|america|united states|china|russia|uk|britain|france|germany|india|brazil|australia|canada|mexico|japan|korea|italy|spain|portugal)\b',
+            r'\b(president|prime minister|minister|governor|mayor|leader)\b.*\b(of|from)\b.*\b(south africa|usa|america|united states|china|russia|uk|britain|france|germany|india|brazil|australia|canada|mexico|japan|korea|italy|spain|portugal)\b',
             
-            # Specific political figures
-            r'\b(jacob.*zuma|nelson.*mandela|donald.*trump|joe.*biden|barack.*obama|vladimir.*putin|xi.*jinping)\b',
+            # General knowledge questions - political figures and historical figures
+            r'\b(who.*is|what.*is|when.*was|where.*is)\b.*\b(mandela|einstein|shakespeare|nelson|albert|william|jacob|zuma|trump|biden|obama|putin|xi|jinping|churchill|napoleon|lincoln|washington|gandhi|mother teresa|marx|darwin|newton|galileo|da vinci|michelangelo|mozart|beethoven|picasso|van gogh|paris|london|tokyo|berlin|madrid|rome|moscow|beijing|delhi|cairo|sydney|toronto|mexico city|rio|buenos aires|capitals?|capital city)\b',
+            r'\b(tell.*me.*about|explain|define)\b.*\b(mandela|einstein|history|politics|science|art|music|shakespeare|president|jacob|zuma|trump|biden|obama|putin|xi|jinping|government|election|democracy|monarchy|dictatorship|physics|mathematics|biology|chemistry|astronomy|geography|literature|philosophy|psychology|sociology|anthropology|archaeology|economics|political science|international relations)\b',
+            r'\b(about|information.*about)\b.*\b(einstein|mandela|shakespeare|president|history|politics|science|art|music|jacob|zuma|trump|biden|obama|putin|xi|jinping|government|election|democracy|monarchy|dictatorship|physics|mathematics|biology|chemistry|astronomy|geography|literature|philosophy|psychology|sociology|anthropology|archaeology|economics|political science|international relations)\b',
             
-            # General knowledge patterns
-            r'\b(who.*is|what.*is)\b.*\b(politician|leader|president|minister|governor|mayor|ceo|celebrity|actor|singer|artist|writer|scientist|inventor|explorer|philosopher|historian)\b',
+            # Specific political figures and leaders
+            r'\b(jacob.*zuma|nelson.*mandela|donald.*trump|joe.*biden|barack.*obama|vladimir.*putin|xi.*jinping|cyril.*ramaphosa|thabo.*mbeki|fw.*de.*klerk|winston.*churchill|napoleon.*bonaparte|abraham.*lincoln|george.*washington|mahatma.*gandhi|mother.*teresa)\b',
+            
+            # General knowledge patterns - broad categories
+            r'\b(who.*is|what.*is)\b.*\b(politician|leader|president|minister|governor|mayor|ceo|celebrity|actor|singer|artist|writer|scientist|inventor|explorer|philosopher|historian|author|composer|painter|sculptor|architect|mathematician|physicist|chemist|biologist|astronomer|geologist|psychologist|sociologist|economist|philosopher|theologian|religious leader|spiritual leader)\b',
+            
+            # Personal names and people queries - catch specific name patterns but avoid business terms
+            r'\b(who.*is|what.*is)\b\s+(?!our|the|your|my|this|that|revenue|profit|sales|cost|expense|budget|kpi|metric|performance|growth|trend|analysis|report|customer|client|project|product|service|company|business|financial|money|zar|currency|price|value|worth|data|numbers|chart|graph|dashboard|quarter|month|year|week|daily|monthly|quarterly|annual|last|this|next|previous|current|period)[A-Z][a-z]+(?:\s+[A-Z][a-z]+)?\b',
+            r'\b(tell.*me.*about|explain|define)\b\s+(?!our|the|your|my|this|that|revenue|profit|sales|cost|expense|budget|kpi|metric|performance|growth|trend|analysis|report|customer|client|project|product|service|company|business|financial|money|zar|currency|price|value|worth|data|numbers|chart|graph|dashboard|quarter|month|year|week|daily|monthly|quarterly|annual|last|this|next|previous|current|period)[A-Z][a-z]+(?:\s+[A-Z][a-z]+)?\b',
+            r'\b(about|information.*about)\b\s+(?!our|the|your|my|this|that|revenue|profit|sales|cost|expense|budget|kpi|metric|performance|growth|trend|analysis|report|customer|client|project|product|service|company|business|financial|money|zar|currency|price|value|worth|data|numbers|chart|graph|dashboard|quarter|month|year|week|daily|monthly|quarterly|annual|last|this|next|previous|current|period)[A-Z][a-z]+(?:\s+[A-Z][a-z]+)?\b',
+            
+            # General "who is [name]" pattern - catch any capitalized name
+            r'\bwho\s+is\s+[a-z]+(?:\s+[a-z]+)*\b',
+            r'\bwhat\s+is\s+[a-z]+(?:\s+[a-z]+)*\b',
+            
+            # General knowledge questions that should be rejected
+            r'\bwhat\s+is\s+(the\s+)?(meaning|purpose|reason|definition|explanation|answer)\b',
+            r'\bwhat\s+is\s+(the\s+)?(best|worst|good|bad|right|wrong|correct|incorrect)\b',
+            r'\bwhat\s+is\s+(the\s+)?(2\s*\+\s*2|math|mathematics|calculation|formula)\b',
+            r'\bhow\s+do\s+i\s+(lose|gain|get|find|learn|know|understand|remember|forget)\b',
+            r'\bhow\s+do\s+i\s+(get|go|travel|drive|walk|fly)\s+(to|from)\b',
+            r'\bexplain\s+(to\s+me\s+)?[a-z]+(?:\s+[a-z]+)*\b',
+            
+            # Additional patterns for common irrelevant queries
+            r'\bwhat\s+(music|song|band|artist|album)\s+(should|can|do)\s+i\b',
+            r'\bwhat\s+(movie|film|show|series|tv|television)\s+(should|can|do)\s+i\b',
+            r'\bwhat\s+(book|novel|story|author)\s+(should|can|do)\s+i\b',
+            r'\bwhat\s+(food|meal|recipe|dish)\s+(should|can|do)\s+i\b',
+            r'\bwhat\s+(game|sport|activity|hobby)\s+(should|can|do)\s+i\b',
+            
+            # Comprehensive "How do I..." patterns for irrelevant queries
+            r'\bhow\s+do\s+i\s+(code|program|hack|build|make|create|develop|design|learn|study|write|read|speak|talk|walk|run|drive|fly|cook|bake|grill|eat|drink|sleep|wake|work|exercise|train|practice|play|game|dance|sing|paint|draw|photograph|travel|visit|go|come|get|find|buy|sell|trade|invest|save|spend|earn|lose|gain|quit|stop|start|begin|end|finish|complete|fix|repair|solve|understand|remember|forget|think|feel|love|hate|like|dislike|want|need|should|must|can|could|would|will|shall)\b',
+            
+            # Comprehensive "What should I..." patterns
+            r'\bwhat\s+should\s+i\s+(do|buy|eat|drink|wear|read|watch|listen|play|learn|study|practice|work|exercise|sleep|wake|go|visit|travel|invest|save|spend|earn|choose|pick|select|decide|think|feel|say|tell|ask|know|understand|remember|forget|believe|trust|love|hate|like|dislike|want|need|try|use|make|create|build|design|write|speak|talk|walk|run|drive|fly|cook|bake|grill|fix|repair|solve|quit|stop|start|begin|end|finish|complete)\b',
+            
+            # "What is the best..." patterns for non-business contexts
+            r'\bwhat\s+is\s+the\s+best\s+(movie|film|show|series|tv|television|music|song|band|artist|album|book|novel|story|author|game|sport|activity|hobby|food|meal|recipe|dish|restaurant|cafe|place|location|country|city|destination|vacation|holiday|product|brand|phone|laptop|computer|camera|headphone|watch|car|vehicle|advice|tip|suggestion|recommendation|way|method|approach|technique|strategy|solution|answer|choice|option|alternative)\b',
+            
+            # "Who was/is..." patterns for historical and current figures
+            r'\bwho\s+(was|is)\s+(shakespeare|einstein|mandela|lincoln|washington|churchill|napoleon|hitler|stalin|mao|gandhi|mother teresa|darwin|newton|galileo|da vinci|michelangelo|mozart|beethoven|picasso|van gogh|ceo|president|prime minister|minister|governor|mayor|leader|king|queen|emperor|empress|pope|bishop|priest|rabbi|imam|guru|teacher|professor|doctor|scientist|inventor|artist|writer|author|composer|musician|singer|actor|actress|director|producer|politician|businessman|entrepreneur|philosopher|historian|economist|psychologist|sociologist|anthropologist|archaeologist|geologist|astronomer|physicist|chemist|biologist|mathematician)\b',
+            
+            # General "what is" questions for non-business topics
+            r'\bwhat\s+is\s+(42|the answer to everything|the matrix|the secret|the truth|the meaning of life|love|hate|fear|hope|faith|belief|wisdom|knowledge|intelligence|creativity|imagination|inspiration|motivation|passion|emotion|feeling|mood|personality|character|behavior|habit|routine|tradition|custom|culture|society|community|family|friendship|relationship|marriage|divorce|birth|death|life|time|space|universe|earth|nature|environment|climate|weather|season|day|night|morning|afternoon|evening|weekend|vacation|holiday|festival|celebration|party|event|occasion|moment|memory|dream|nightmare|fantasy|reality|fiction|non-fiction|story|tale|myth|legend|fable|joke|humor|comedy|tragedy|drama|action|romance|horror|thriller|mystery|adventure|science fiction|fantasy|documentary|news|information|data|fact|opinion|belief|theory|hypothesis|concept|idea|thought|mind|brain|heart|soul|spirit|body|health|fitness|exercise|diet|nutrition|medicine|drug|vaccine|treatment|therapy|cure|disease|illness|symptom|pain|suffering|happiness|sadness|anger|joy|pleasure|satisfaction|disappointment|surprise|shock|confusion|curiosity|wonder|amazement|admiration|respect|honor|pride|shame|guilt|regret|forgiveness|mercy|compassion|empathy|sympathy|kindness|cruelty|violence|peace|war|conflict|struggle|challenge|obstacle|problem|difficulty|ease|comfort|security|safety|danger|risk|opportunity|chance|luck|fortune|destiny|fate|choice|decision|freedom|liberty|justice|injustice|fairness|equality|inequality|discrimination|prejudice|bias|stereotype|racism|sexism|ageism|homophobia|xenophobia|nationalism|patriotism|loyalty|betrayal|trust|distrust|honesty|dishonesty|truth|lie|fact|fiction|reality|illusion|dream|nightmare|fantasy|imagination|creativity|art|beauty|ugliness|perfection|imperfection|flaw|mistake|error|success|failure|victory|defeat|win|lose|gain|lose|profit|loss|benefit|cost|price|value|worth|quality|quantity|amount|number|size|length|width|height|depth|weight|speed|time|distance|direction|position|location|place|space|room|house|home|building|structure|bridge|road|street|path|way|route|journey|trip|travel|vacation|holiday|festival|celebration|party|event|occasion|moment|memory|dream|nightmare|fantasy|reality)\b',
+            
+            # Additional specific patterns for remaining problematic queries
+            r'\bwhat\s+(tv|television|show|series)\s+(are|is)\s+(popular|good|best|great)\b',
+            r'\bwhat\s+(diet|exercise|vitamin|cuisine)\s+(should|can|do)\s+i\b',
+            r'\bwhat\s+is\s+the\s+stock\s+market\s+doing\b',
+            r'\bwhat\s+can\s+you\s+do\b',
+            r'\bhow\s+do\s+i\s+date\b',
+            r'\bwhat\s+is\s+the\s+best\s+(product|laptop|phone|camera|watch|car)\b',
+            r'\bwho\s+is\s+the\s+(current|present)\s+(president|prime minister|ceo|leader)\b',
             
             # Personal questions
             r'\b(how.*are.*you|what.*are.*you|who.*are.*you|what.*is.*your.*name)\b',
             r'\b(hello|hi|hey|good morning|good afternoon|good evening)\b',
             
-            # General conversation
+            # General conversation and time
             r'\b(how.*old|what.*time|what.*date|what.*day)\b',
             r'\b(joke|funny|laugh|humor|comedy)\b',
             
-            # External services
+            # External services and web
             r'\b(google|search|find.*on.*internet|look.*up.*online)\b',
             r'\b(email|send.*email|compose|message)\b',
             
             # Non-business topics
-            r'\b(sports|football|soccer|basketball|tennis|golf)\b',
-            r'\b(movies|films|cinema|netflix|youtube|entertainment)\b',
-            r'\b(cooking|recipe|food|restaurant|travel|vacation|pasta|pizza|meal)\b',
+            r'\b(sports|football|soccer|basketball|tennis|golf|cricket|rugby|baseball|hockey|volleyball|swimming|running|cycling|boxing|wrestling|mma|ufc)\b',
+            r'\b(movies|films|cinema|netflix|youtube|entertainment|music|songs|album|artist|band|concert|theater|play|drama|comedy|horror|action|romance|documentary)\b',
+            r'\b(cooking|recipe|food|restaurant|travel|vacation|pasta|pizza|meal|breakfast|lunch|dinner|snack|drink|beverage|coffee|tea|wine|beer|cocktail)\b',
             r'\b(how.*to.*cook|how.*to.*make|how.*to.*prepare)\b',
-            r'\b(health|medical|doctor|hospital|medicine)\b',
-            r'\b(education|school|university|college|student)\b',
-            r'\b(technology|computer|software|programming|coding)\b',
-            r'\b(news|latest.*news|current.*events|headlines)\b',
-            r'\b(what.*happening|what.*going.*on|what.*new)\b',
+            r'\b(health|medical|doctor|hospital|medicine|disease|illness|symptoms|treatment|therapy|surgery|medication|drug|vaccine|covid|coronavirus)\b',
+            r'\b(education|school|university|college|student|teacher|professor|course|degree|diploma|certificate|learning|study|homework|exam|test|grade|marks)\b',
+            r'\b(technology|computer|software|programming|coding|python|java|javascript|html|css|website|app|application|mobile|android|ios|windows|mac|linux)\b',
+            r'\b(news|latest.*news|current.*events|headlines|breaking.*news|world.*news|local.*news|politics|election|war|conflict|peace|treaty|agreement)\b',
+            r'\b(what.*happening|what.*going.*on|what.*new|what.*latest|what.*current)\b',
+            
+            # Science and nature (non-business)
+            r'\b(space|universe|planet|star|moon|sun|earth|mars|venus|jupiter|saturn|neptune|pluto|galaxy|milky way|solar system|astronomy|astrophysics|cosmology|big bang|evolution|dinosaurs|fossils|geology|volcano|earthquake|tsunami|hurricane|tornado|climate|global warming|environment|pollution|conservation|wildlife|animals|plants|trees|forest|ocean|sea|mountain|river|lake|desert|jungle|arctic|antarctic)\b',
+            
+            # Entertainment and culture
+            r'\b(games|gaming|video games|playstation|xbox|nintendo|pc games|mobile games|board games|card games|chess|poker|casino|gambling|lottery|betting)\b',
+            r'\b(books|novels|fiction|non-fiction|poetry|poems|stories|tales|fables|myths|legends|folklore|literature|reading|library|bookstore)\b',
+            r'\b(tv|television|show|series|episode|season|channel|broadcast|streaming|podcast|radio|station|frequency)\b',
+            
+            # Personal and social
+            r'\b(relationship|dating|marriage|wedding|divorce|family|children|kids|baby|parent|mother|father|sister|brother|grandmother|grandfather|friend|friendship|love|romance|dating|single|married|engaged)\b',
+            r'\b(personality|character|behavior|psychology|emotions|feelings|mood|happiness|sadness|anger|fear|anxiety|stress|depression|therapy|counseling|mental health)\b',
+            
+            # Hobbies and interests
+            r'\b(hobby|hobbies|interest|interests|passion|leisure|free time|weekend|vacation|holiday|travel|tourism|sightseeing|photography|camera|painting|drawing|sketching|sculpting|pottery|gardening|fishing|hunting|camping|hiking|climbing|skiing|snowboarding|surfing|diving|sailing|boating|flying|piloting|driving|racing|cars|motorcycles|bicycles|motorcycles|collecting|stamps|coins|antiques|jewelry|watches)\b',
         ]
         
-        # Check for irrelevant patterns
-        for pattern in irrelevant_patterns:
-            if re.search(pattern, message_lower):
-                return False
-        
         # Define relevant business terms that indicate BI relevance
+        # Note: Be specific to avoid false positives with general words
         relevant_terms = [
-            # Financial terms
+            # Financial terms (specific business context)
             'revenue', 'profit', 'income', 'sales', 'earnings', 'cost', 'expense', 'budget',
             'financial', 'money', 'zar', 'currency', 'price', 'value', 'worth',
             
-            # Business metrics
+            # Business metrics (specific business context)
             'kpi', 'metric', 'performance', 'growth', 'trend', 'analysis', 'report',
             'dashboard', 'chart', 'graph', 'data', 'statistics', 'numbers',
+            'market', 'share', 'market share', 'market share',
             
-            # Business entities
+            # Business entities (specific business context)
             'customer', 'client', 'project', 'product', 'service', 'company', 'business',
-            'department', 'team', 'employee', 'staff', 'management',
+            'department', 'employee', 'staff', 'management',
             
-            # Time periods
+            # Time periods (business context)
             'quarter', 'month', 'year', 'week', 'daily', 'monthly', 'quarterly', 'annual',
             'last', 'this', 'next', 'previous', 'current', 'period',
             
-            # Business operations
-            'compare', 'compare', 'versus', 'vs', 'against', 'difference', 'change',
+            # Business operations (specific business context)
+            'compare', 'versus', 'vs', 'against', 'difference', 'change',
             'increase', 'decrease', 'up', 'down', 'rise', 'fall', 'growth', 'decline',
             
-            # Data analysis
-            'show', 'display', 'list', 'find', 'search', 'filter', 'sort', 'group',
-            'total', 'sum', 'average', 'mean', 'maximum', 'minimum', 'top', 'bottom'
+            # Data analysis (business context)
+            'show', 'display', 'find', 'search', 'filter', 'sort', 'group',
+            'total', 'sum', 'average', 'maximum', 'minimum', 'top', 'bottom'
         ]
         
-        # Check if the message contains any relevant business terms
-        for term in relevant_terms:
-            if term in message_lower:
-                return True
+        # Check if the message contains any relevant business terms FIRST
+        has_business_terms = any(term in message_lower for term in relevant_terms)
+        
+        # If it has business terms, it's relevant regardless of other patterns
+        if has_business_terms:
+            return True
+        
+        # Check for irrelevant patterns only if no business terms found
+        for pattern in irrelevant_patterns:
+            if re.search(pattern, message_lower):
+                return False
         
         # If no relevant terms found, check if it's a very short message (likely irrelevant)
         if len(message.strip()) < 10:
