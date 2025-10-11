@@ -18,7 +18,9 @@ class UnifiedAnalyticsService:
     def get_kpi_data(self, time_range='90d'):
         """Get unified KPI data for both dashboard and analytics endpoints"""
         # Calculate date range using consistent logic
-        if time_range == '7d':
+        if time_range == '1d':
+            start_date = self.cutoff_date - timedelta(days=1)
+        elif time_range == '7d':
             start_date = self.cutoff_date - timedelta(days=7)
         elif time_range == '30d':
             start_date = self.cutoff_date - timedelta(days=30)
@@ -171,7 +173,7 @@ class UnifiedAnalyticsService:
             'avgProcessingTime': {
                 'value': f'{data["avg_processing_time"]:.1f} days',
                 'change': '-0.8 days',  # Mock for now
-                'changeType': 'positive'
+                'changeType': 'positive'  # For processing time, a decrease (negative change) is actually positive
             },
             'cards': [
                 {
@@ -179,7 +181,7 @@ class UnifiedAnalyticsService:
                     'title': 'Profit Margin',
                     'value': f'{data["profit_margin"]:.1f}%',
                     'change': self._calculate_profit_margin_change(data),
-                    'changeType': 'positive',
+                    'changeType': 'positive' if self._calculate_profit_margin_change(data).startswith('+') else 'negative',
                     'icon': 'trending-up'
                 },
                 {
