@@ -71,7 +71,7 @@ MIDDLEWARE = [
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
-    'security.middleware.CSRFProtectionMiddleware',
+    # 'security.middleware.CSRFProtectionMiddleware',  # Temporarily disabled for admin login
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django_otp.middleware.OTPMiddleware',
     'security.middleware.SecurityLoggingMiddleware',  # Moved after authentication
