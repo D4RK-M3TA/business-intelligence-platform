@@ -20,19 +20,13 @@ import SimpleDashboard from './components/Dashboard/SimpleDashboard';
 import TestDashboard from './components/Dashboard/TestDashboard';
 import DebugDashboard from './components/Dashboard/DebugDashboard';
 import SimpleTest from './components/Dashboard/SimpleTest';
+import TimeRangeTest from './components/Dashboard/TimeRangeTest';
 import ProjectPrediction from './components/ProjectPrediction/ProjectPrediction';
 import WhatIfScenario from './components/WhatIfScenario/WhatIfScenario';
 import DataIngestion from './components/DataIngestion/DataIngestion';
 import MLModels from './components/MLModels/MLModels';
 import Churn from './pages/Churn';
 import SalesForecast from './components/SalesForecast/SalesForecast';
-import HelpCenter from './pages/HelpCenter';
-import Documentation from './pages/Documentation';
-import ContactSupport from './pages/ContactSupport';
-import About from './pages/About';
-import Privacy from './pages/Privacy';
-import Terms from './pages/Terms';
-import Security from './pages/Security';
 
 // Protected Route Component
 const ProtectedRoute = ({ children, requiredRoles = [] }) => {
@@ -79,19 +73,6 @@ function App() {
   const { isAuthenticated, loading } = useSelector((state) => state.auth);
 
   useEffect(() => {
-    // Apply saved theme on startup
-    try {
-      const saved = localStorage.getItem('ml_theme');
-      if (saved === 'dark') {
-        document.documentElement.classList.add('dark');
-      } else if (saved === 'light') {
-        document.documentElement.classList.remove('dark');
-      } else if (saved === 'auto' || !saved) {
-        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-        document.documentElement.classList.toggle('dark', prefersDark);
-      }
-    } catch {}
-    
     const token = localStorage.getItem('token');
     if (token && !isAuthenticated) {
       dispatch(getCurrentUser());
@@ -136,6 +117,7 @@ function App() {
                       <Route path="test-dashboard" element={<TestDashboard />} />
                       <Route path="debug-dashboard" element={<DebugDashboard />} />
                       <Route path="simple-test" element={<SimpleTest />} />
+                      <Route path="timerange-test" element={<TimeRangeTest />} />
                       <Route path="project-prediction" element={<ProjectPrediction />} />
                       <Route path="what-if-scenario" element={<WhatIfScenario />} />
                       <Route path="data-ingestion" element={<DataIngestion />} />
@@ -159,7 +141,15 @@ function App() {
             <Route path="chat" element={<ChatPage />} />
             <Route path="enhanced-chat" element={<EnhancedBIChat user={{ id: 'user123', name: 'Test User', role: 'admin' }} onClose={() => window.history.back()} />} />
 
-            {/* User Management removed */}
+            {/* User Management (Admin only) */}
+            <Route
+              path="user-management"
+              element={
+                <ProtectedRoute requiredRoles={['admin']}>
+                  <div>User Management (Coming Soon)</div>
+                </ProtectedRoute>
+              }
+            />
 
             {/* Settings & Profile */}
             <Route path="settings" element={<Settings />} />
@@ -170,16 +160,15 @@ function App() {
             <Route path="search" element={<div>Search Results</div>} />
 
             {/* Help & Documentation */}
-            <Route path="help" element={<HelpCenter />} />
-            <Route path="docs" element={<Documentation />} />
-            <Route path="support" element={<ContactSupport />} />
-            {/* System Status removed for end users */}
+            <Route path="help" element={<div>Help Center</div>} />
+            <Route path="docs" element={<div>Documentation</div>} />
+            <Route path="support" element={<div>Support</div>} />
+            <Route path="status" element={<div>System Status</div>} />
 
-            {/* Company Pages */}
-            <Route path="about" element={<About />} />
-            <Route path="privacy" element={<Privacy />} />
-            <Route path="terms" element={<Terms />} />
-            <Route path="security" element={<Security />} />
+            {/* Legal Pages */}
+            <Route path="about" element={<div>About Menilinks</div>} />
+            <Route path="privacy" element={<div>Privacy Policy</div>} />
+            <Route path="terms" element={<div>Terms of Service</div>} />
 
             {/* 404 */}
             <Route path="*" element={<div>Page Not Found</div>} />
