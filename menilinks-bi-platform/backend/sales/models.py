@@ -24,6 +24,25 @@ class Sale(models.Model):
     def __str__(self):
         return f"{self.sale_id} - {self.customer} - {self.sale_date}"
 
+    def save(self, *args, **kwargs):
+        """Auto-assign a stable human-readable sale_id when missing.
+
+        We first save to obtain a primary key, then backfill `sale_id` using
+        a deterministic format based on the date and the database id. This
+        runs only once per record when `sale_id` is empty, avoiding recursion
+        by using a second, targeted update.
+        """
+        creating_without_id = not self.sale_id and not self.pk
+        super().save(*args, **kwargs)
+        if not self.sale_id:
+            # Ensure we have a pk after initial save
+            pk_component = f"{self.pk:06d}" if self.pk else "000000"
+            date_component = self.sale_date.strftime("%Y%m%d") if self.sale_date else "00000000"
+            generated_id = f"S-{date_component}-{pk_component}"
+            if self.sale_id != generated_id:
+                self.sale_id = generated_id
+                super().save(update_fields=["sale_id"]) 
+
 
 class Expense(models.Model):
     """Expense model"""
