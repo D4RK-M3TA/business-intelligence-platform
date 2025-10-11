@@ -4,7 +4,8 @@ Alert generation services for the Menilinks BI Platform
 from django.utils import timezone
 from datetime import datetime, timedelta
 from decimal import Decimal
-from django.db.models import Sum, Count, Avg, Q
+from django.db.models import Sum, Count, Avg, Q, F
+from django.db import models
 from django.contrib.auth.models import User
 from .models import Alert, AlertRule
 from sales.models import Sale
@@ -46,6 +47,9 @@ class AlertGenerationService:
         
         # System alerts
         alerts.extend(self._generate_system_alerts())
+        
+        # Anomaly detection alerts
+        alerts.extend(self._generate_anomaly_detection_alerts())
         
         return alerts
     
@@ -459,6 +463,128 @@ class AlertGenerationService:
         
         return alerts
     
+    def _generate_anomaly_detection_alerts(self):
+        """Generate alerts based on anomaly detection events and data quality issues"""
+        alerts = []
+        
+        # Check for recent file upload rejections due to anomalies
+        from django.utils import timezone
+        from datetime import timedelta
+        
+        # Get recent project data with potential issues
+        recent_projects = Project.objects.filter(
+            created_at__gte=timezone.now() - timedelta(days=7)
+        )
+        
+        # Check for negative cost values (anomaly we've been detecting)
+        negative_cost_projects = recent_projects.filter(
+            cost_zar__lt=0
+        ).count()
+        
+        if negative_cost_projects > 0:
+            alerts.append({
+                'title': 'Data Quality Alert: Negative Cost Values Detected',
+                'message': f'{negative_cost_projects} project(s) have negative cost values. This indicates data quality issues that need immediate attention.',
+                'severity': 'critical',
+                'category': 'Data Quality',
+                'source': 'Anomaly Detection',
+                'triggered_value': float(negative_cost_projects),
+                'expected_value': 0.0,
+                'deviation_percentage': 100.0
+            })
+        
+        # Check for sales with negative values
+        negative_revenue_sales = Sale.objects.filter(
+            created_at__gte=timezone.now() - timedelta(days=7),
+            revenue__lt=0
+        ).count()
+        
+        if negative_revenue_sales > 0:
+            alerts.append({
+                'title': 'Data Quality Alert: Negative Revenue Values',
+                'message': f'{negative_revenue_sales} sales record(s) have negative revenue values. This requires immediate data correction.',
+                'severity': 'critical',
+                'category': 'Data Quality',
+                'source': 'Anomaly Detection',
+                'triggered_value': float(negative_revenue_sales),
+                'expected_value': 0.0,
+                'deviation_percentage': 100.0
+            })
+        
+        # Check for date ordering issues
+        invalid_date_projects = Project.objects.filter(
+            created_at__gte=timezone.now() - timedelta(days=7),
+            start_date__gt=F('end_date')
+        ).count()
+        
+        if invalid_date_projects > 0:
+            alerts.append({
+                'title': 'Data Quality Alert: Invalid Date Ordering',
+                'message': f'{invalid_date_projects} project(s) have start dates after end dates. This indicates data entry errors.',
+                'severity': 'high',
+                'category': 'Data Quality',
+                'source': 'Anomaly Detection',
+                'triggered_value': float(invalid_date_projects),
+                'expected_value': 0.0,
+                'deviation_percentage': 100.0
+            })
+        
+        # Check for missing critical data
+        projects_without_costs = Project.objects.filter(
+            created_at__gte=timezone.now() - timedelta(days=7),
+            cost_zar__isnull=True
+        ).count()
+        
+        if projects_without_costs > 5:  # Threshold for missing cost data
+            alerts.append({
+                'title': 'Data Completeness Alert: Missing Cost Data',
+                'message': f'{projects_without_costs} project(s) are missing cost information. This affects financial reporting accuracy.',
+                'severity': 'medium',
+                'category': 'Data Quality',
+                'source': 'Anomaly Detection',
+                'triggered_value': float(projects_without_costs),
+                'expected_value': 0.0,
+                'deviation_percentage': 100.0
+            })
+        
+        # Check for unusually high cost values (potential data entry errors)
+        high_cost_projects = Project.objects.filter(
+            created_at__gte=timezone.now() - timedelta(days=7),
+            cost_zar__gt=1000000  # Over 1 million ZAR
+        ).count()
+        
+        if high_cost_projects > 0:
+            alerts.append({
+                'title': 'Data Validation Alert: Unusually High Project Costs',
+                'message': f'{high_cost_projects} project(s) have costs exceeding 1M ZAR. Please verify these values are correct.',
+                'severity': 'warning',
+                'category': 'Data Quality',
+                'source': 'Anomaly Detection',
+                'triggered_value': float(high_cost_projects),
+                'expected_value': 0.0,
+                'deviation_percentage': 100.0
+            })
+        
+        # Check for recent data ingestion activity
+        from django.db.models import Count
+        recent_uploads = Project.objects.filter(
+            created_at__gte=timezone.now() - timedelta(hours=24)
+        ).count()
+        
+        if recent_uploads > 0:
+            alerts.append({
+                'title': 'Data Ingestion Activity',
+                'message': f'{recent_uploads} new project record(s) were added in the last 24 hours. Data quality checks are recommended.',
+                'severity': 'info',
+                'category': 'System',
+                'source': 'Data Ingestion',
+                'triggered_value': float(recent_uploads),
+                'expected_value': 0.0,
+                'deviation_percentage': 0.0
+            })
+        
+        return alerts
+    
     def create_alert_instances(self, alerts_data):
         """Create Alert instances in the database with proper timestamps"""
         created_alerts = []
@@ -512,11 +638,9 @@ class AlertGenerationService:
                     deviation_percentage = max(-999.99, min(999.99, deviation_percentage))
                     deviation_percentage = Decimal(str(round(deviation_percentage, 2)))
                 
-                # Create timestamp before cutoff date (June 15, 2025)
-                base_timestamp = timezone.make_aware(
-                    datetime(2025, 6, 15, 10, 0, 0) + timedelta(
-                        minutes=len(created_alerts) * 30  # Space alerts 30 minutes apart
-                    )
+                # Create timestamp with current time, spaced 30 minutes apart
+                base_timestamp = timezone.now() - timedelta(
+                    minutes=len(created_alerts) * 30  # Space alerts 30 minutes apart
                 )
                 
                 alert = Alert.objects.create(
