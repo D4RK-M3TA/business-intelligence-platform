@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Login</title>
+</head>
+<body>
+    <h1>Test Login</h1>
+    <form id="loginForm">
+        <div>
+            <label>Username:</label>
+            <input type="text" id="username" value="tebogo2004sebopela@gmail.com">
+        </div>
+        <div>
+            <label>Password:</label>
+            <input type="password" id="password" value="@Cos300123#">
+        </div>
+        <div>
+            <label>2FA Code:</label>
+            <input type="text" id="twoFactorCode" placeholder="Enter 2FA code">
+        </div>
+        <button type="submit">Login</button>
+    </form>
+    
+    <div id="result"></div>
+    
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const twoFactorCode = document.getElementById('twoFactorCode').value;
+            
+            console.log('Submitting login with:', { username, password, twoFactorCode: twoFactorCode ? '***' : 'none' });
+            
+            try {
+                const response = await fetch('http://127.0.0.1:8000/api/v1/auth/auth/login/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        username,
+                        password,
+                        ...(twoFactorCode && { two_factor_code: twoFactorCode })
+                    }),
+                });
+                
+                const data = await response.json();
+                console.log('Response:', data);
+                document.getElementById('result').innerHTML = '<pre>' + JSON.stringify(data, null, 2) + '</pre>';
+                
+                if (response.status === 401 && data.error === 'Two-factor authentication required') {
+                    alert('2FA required! Enter the code and try again.');
+                } else if (response.status === 200) {
+                    alert('Login successful!');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                document.getElementById('result').innerHTML = 'Error: ' + error.message;
+            }
+        });
+    </script>
+</body>
+</html>
+
