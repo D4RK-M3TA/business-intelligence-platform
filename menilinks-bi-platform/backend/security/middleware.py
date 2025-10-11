@@ -195,7 +195,18 @@ class SecurityLoggingMiddleware(MiddlewareMixin):
         """
         # Log failed authentication attempts
         if response.status_code == 401:
-            logger.warning(f"Authentication failed for {request.path} from {self._get_client_ip(request)}")
+            # Check if this is a 2FA required response (expected behavior)
+            try:
+                response_body = response.content.decode('utf-8')
+                if 'Two-factor authentication required' in response_body or 'requires_2fa' in response_body:
+                    # This is expected 2FA flow, log as INFO instead of WARNING
+                    logger.info(f"2FA required for {request.path} from {self._get_client_ip(request)}")
+                else:
+                    # Actual authentication failure
+                    logger.warning(f"Authentication failed for {request.path} from {self._get_client_ip(request)}")
+            except:
+                # If we can't read the response, log as warning to be safe
+                logger.warning(f"Authentication failed for {request.path} from {self._get_client_ip(request)}")
         
         # Log access to sensitive endpoints
         sensitive_endpoints = [
