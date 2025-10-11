@@ -28,13 +28,20 @@ class ActivityLogger:
         """
         try:
             with transaction.atomic():
+                # Ensure we always have a non-empty session key value
+                safe_session_key = ''
+                try:
+                    safe_session_key = request.session.session_key if hasattr(request, 'session') and request.session.session_key else 'anonymous'
+                except Exception:
+                    safe_session_key = 'anonymous'
+
                 login_log = UserLoginLog.objects.create(
                     user=user if status == 'success' else None,
                     username=user.username if user else request.data.get('username', 'unknown'),
                     ip_address=ActivityLogger._get_client_ip(request),
                     user_agent=request.META.get('HTTP_USER_AGENT', ''),
                     status=status,
-                    session_key=request.session.session_key if hasattr(request, 'session') else '',
+                    session_key=safe_session_key,
                     failure_reason=failure_reason,
                     device_info=ActivityLogger._get_device_info(request)
                 )
@@ -116,6 +123,13 @@ class ActivityLogger:
         """
         try:
             with transaction.atomic():
+                # Ensure non-empty session id
+                safe_session_id = ''
+                try:
+                    safe_session_id = request.session.session_key if request and hasattr(request, 'session') and request.session.session_key else 'anonymous'
+                except Exception:
+                    safe_session_id = 'anonymous'
+
                 activity = UserActivity.objects.create(
                     user=user,
                     activity_type=activity_type,
@@ -123,7 +137,7 @@ class ActivityLogger:
                     resource=resource,
                     ip_address=ActivityLogger._get_client_ip(request) if request else '127.0.0.1',
                     user_agent=request.META.get('HTTP_USER_AGENT', '') if request else '',
-                    session_id=request.session.session_key if request and hasattr(request, 'session') else '',
+                    session_id=safe_session_id,
                     metadata=metadata or {}
                 )
                 
@@ -140,6 +154,13 @@ class ActivityLogger:
         """
         try:
             with transaction.atomic():
+                # Ensure non-empty session id
+                safe_session_id = ''
+                try:
+                    safe_session_id = request.session.session_key if request and hasattr(request, 'session') and request.session.session_key else 'anonymous'
+                except Exception:
+                    safe_session_id = 'anonymous'
+
                 admin_log = AdminActivityLog.objects.create(
                     admin_user=admin_user,
                     action_type=action_type,
@@ -150,7 +171,7 @@ class ActivityLogger:
                     new_values=new_values or {},
                     ip_address=ActivityLogger._get_client_ip(request) if request else '127.0.0.1',
                     user_agent=request.META.get('HTTP_USER_AGENT', '') if request else '',
-                    session_id=request.session.session_key if request and hasattr(request, 'session') else ''
+                    session_id=safe_session_id
                 )
                 
                 return admin_log
