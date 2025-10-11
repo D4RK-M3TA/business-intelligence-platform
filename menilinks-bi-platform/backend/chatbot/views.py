@@ -181,7 +181,7 @@ class ChatView(APIView):
                 user_agent=user_agent
             )
             
-            # Return response in required format
+            # Return response in required format (include visual assets for frontend)
             return Response({
                 'reply': response_data['reply'],
                 'sources': response_data.get('sources', []),
@@ -189,7 +189,11 @@ class ChatView(APIView):
                 'model_version': response_data.get('model_version', '1.0'),
                 'confidence': response_data.get('confidence', 0.0),
                 'intent': response_data.get('intent', 'general'),
-                'processing_time': response_data.get('processing_time', 0.0)
+                'processing_time': response_data.get('processing_time', 0.0),
+                # pass-through rich content when present
+                'visualizations': response_data.get('visualizations', []),
+                'tables': response_data.get('tables', []),
+                'kpis': response_data.get('kpis', {})
             })
             
         except Exception as e:
