@@ -109,7 +109,9 @@ class EnhancedLoginView(APIView):
                         }, status=status.HTTP_401_UNAUTHORIZED)
                     
                     # Verify 2FA code
-                    if not (mfa_settings.email_otp == two_factor_code and 
+                    if not (mfa_settings.email_otp and 
+                           mfa_settings.email_otp == two_factor_code and 
+                           mfa_settings.email_otp_expiry and 
                            mfa_settings.email_otp_expiry > timezone.now()):
                         AuditLogger.log_security_incident(
                             'failed_login',
@@ -124,6 +126,8 @@ class EnhancedLoginView(APIView):
                     # Clear used OTP
                     mfa_settings.email_otp = ''
                     mfa_settings.save()
+                    # Invalidate cache after clearing OTP
+                    cache.delete(cache_key)
             except MFASettings.DoesNotExist:
                 # No 2FA settings found - this is a security issue
                 # For non-superusers, 2FA is mandatory
