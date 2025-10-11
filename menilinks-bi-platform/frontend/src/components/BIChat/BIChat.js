@@ -92,7 +92,11 @@ I only use actual data from your system and never make up information.`,
             }
 
             const data = await response.json();
-            
+
+            // Extract optional visualization/table content
+            const visual = Array.isArray(data.visualizations) && data.visualizations.length > 0 ? data.visualizations[0] : null;
+            const table = Array.isArray(data.tables) && data.tables.length > 0 ? data.tables[0] : null;
+
             const botMessage = {
                 id: Date.now() + 1,
                 type: 'bot',
@@ -102,7 +106,9 @@ I only use actual data from your system and never make up information.`,
                 modelVersion: data.model_version || '1.0',
                 confidence: data.confidence || 0.0,
                 intent: data.intent || 'general',
-                processingTime: data.processing_time || 0
+                processingTime: data.processing_time || 0,
+                visualization: visual,
+                table: table
             };
 
             setMessages(prev => [...prev, botMessage]);
@@ -267,6 +273,17 @@ I only use actual data from your system and never make up information.`,
                         </div>
                     )}
                     
+                    {/* Inline visualization if provided */}
+                    {message.visualization?.success && message.visualization?.data?.image && (
+                        <div className="message-chart">
+                            <img
+                                src={`data:image/png;base64,${message.visualization.data.image}`}
+                                alt={message.visualization.title || 'Chart'}
+                                style={{maxWidth: '100%', height: 'auto'}}
+                            />
+                        </div>
+                    )}
+
                     <div className="message-timestamp">
                         {message.timestamp.toLocaleTimeString()}
                     </div>
