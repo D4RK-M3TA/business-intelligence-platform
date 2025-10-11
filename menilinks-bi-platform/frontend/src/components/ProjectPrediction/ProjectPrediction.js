@@ -54,12 +54,14 @@ const ProjectPrediction = () => {
       
       // Transform the Django response to match the expected format
       const transformedData = {
-        predictedDuration: Math.round(data.predictedDuration),
+        // preserve fractional day predictions from backend
+        predictedDuration: typeof data.predictedDuration === 'number' ? data.predictedDuration : Number(data.predictedDuration),
         predictedEndDate: data.predictedEndDate,
         durationConfidence: data.durationConfidence,
         predictedCost: data.predictedCost,
         costConfidence: data.costConfidence,
         successProbability: data.successProbability,
+        sameDay: Boolean(data.sameDay ?? (data.predictedDuration < 1)),
         risks: data.risks || [
           {
             factor: 'Project Complexity',
