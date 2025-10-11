@@ -1,0 +1,82 @@
+{
+    "scikit_learn_version": "1.5.2",
+    "retraining_date": "2025-10-07T07:22:25.638300",
+    "duration_metrics": {
+        "mse": 0.41880389926493844,
+        "r2": 0.9860836865384041,
+        "mae": 0.26627192018505014,
+        "features": [
+            "Load_Count",
+            "Cost_per_Load",
+            "Load_Density",
+            "Cost_per_Day",
+            "Load_Type_Interaction_Task_Type_Loading_Material_Status_Tailings",
+            "Load_Type_Interaction_Task_Type_Loading_Material_Status_Uncrushed",
+            "Load_Type_Interaction_Task_Type_Quality Testing_Material_Status_Tailings",
+            "Load_Type_Interaction_Task_Type_Quality Testing_Material_Status_Uncrushed",
+            "Load_Type_Interaction_Task_Type_Transport_Material_Status_Tailings",
+            "Load_Type_Interaction_Task_Type_Transport_Material_Status_Uncrushed",
+            "Load_Type_Interaction_Task_Type_Washing_Material_Status_Tailings",
+            "Load_Type_Interaction_Task_Type_Washing_Material_Status_Uncrushed",
+            "Load_Type_Interaction_Task_Type_Weighing_Material_Status_Tailings",
+            "Load_Type_Interaction_Task_Type_Weighing_Material_Status_Uncrushed",
+            "Material_Status_Code"
+        ]
+    },
+    "cost_metrics": {
+        "mse": 10906379808.17869,
+        "r2": 0.9881568878677813,
+        "mae": 38535.02765789607,
+        "features": [
+            "Load_Count",
+            "Cost_per_Load",
+            "Load_Density",
+            "Cost_per_Day",
+            "Load_Type_Interaction_Task_Type_Loading_Material_Status_Tailings",
+            "Load_Type_Interaction_Task_Type_Loading_Material_Status_Uncrushed",
+            "Load_Type_Interaction_Task_Type_Quality Testing_Material_Status_Tailings",
+            "Load_Type_Interaction_Task_Type_Quality Testing_Material_Status_Uncrushed",
+            "Load_Type_Interaction_Task_Type_Transport_Material_Status_Tailings",
+            "Load_Type_Interaction_Task_Type_Transport_Material_Status_Uncrushed",
+            "Load_Type_Interaction_Task_Type_Washing_Material_Status_Tailings",
+            "Load_Type_Interaction_Task_Type_Washing_Material_Status_Uncrushed",
+            "Load_Type_Interaction_Task_Type_Weighing_Material_Status_Tailings",
+            "Load_Type_Interaction_Task_Type_Weighing_Material_Status_Uncrushed",
+            "Material_Status_Code"
+        ]
+    },
+    "feature_names_duration": [
+        "Load_Count",
+        "Cost_per_Load",
+        "Load_Density",
+        "Cost_per_Day",
+        "Load_Type_Interaction_Task_Type_Loading_Material_Status_Tailings",
+        "Load_Type_Interaction_Task_Type_Loading_Material_Status_Uncrushed",
+        "Load_Type_Interaction_Task_Type_Quality Testing_Material_Status_Tailings",
+        "Load_Type_Interaction_Task_Type_Quality Testing_Material_Status_Uncrushed",
+        "Load_Type_Interaction_Task_Type_Transport_Material_Status_Tailings",
+        "Load_Type_Interaction_Task_Type_Transport_Material_Status_Uncrushed",
+        "Load_Type_Interaction_Task_Type_Washing_Material_Status_Tailings",
+        "Load_Type_Interaction_Task_Type_Washing_Material_Status_Uncrushed",
+        "Load_Type_Interaction_Task_Type_Weighing_Material_Status_Tailings",
+        "Load_Type_Interaction_Task_Type_Weighing_Material_Status_Uncrushed",
+        "Material_Status_Code"
+    ],
+    "feature_names_cost": [
+        "Load_Count",
+        "Cost_per_Load",
+        "Load_Density",
+        "Cost_per_Day",
+        "Load_Type_Interaction_Task_Type_Loading_Material_Status_Tailings",
+        "Load_Type_Interaction_Task_Type_Loading_Material_Status_Uncrushed",
+        "Load_Type_Interaction_Task_Type_Quality Testing_Material_Status_Tailings",
+        "Load_Type_Interaction_Task_Type_Quality Testing_Material_Status_Uncrushed",
+        "Load_Type_Interaction_Task_Type_Transport_Material_Status_Tailings",
+        "Load_Type_Interaction_Task_Type_Transport_Material_Status_Uncrushed",
+        "Load_Type_Interaction_Task_Type_Washing_Material_Status_Tailings",
+        "Load_Type_Interaction_Task_Type_Washing_Material_Status_Uncrushed",
+        "Load_Type_Interaction_Task_Type_Weighing_Material_Status_Tailings",
+        "Load_Type_Interaction_Task_Type_Weighing_Material_Status_Uncrushed",
+        "Material_Status_Code"
+    ]
+}
