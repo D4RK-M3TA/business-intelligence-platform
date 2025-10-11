@@ -98,6 +98,10 @@ class EnhancedDataValidator:
             if not self._validate_data_security(df):
                 return False
             
+            # Anomaly detection
+            if not self._check_for_anomalies(df):
+                return False
+            
             # Data quality validation
             if not self._validate_data_quality(df):
                 return False
@@ -138,6 +142,15 @@ class EnhancedDataValidator:
         Validate file content
         """
         try:
+            # Block known anomaly/diagnostic files by name unless explicitly allowed
+            lower_name = file.name.lower()
+            anomaly_name_markers = ['anomaly', 'anomalies', 'outlier', 'blocked']
+            if any(marker in lower_name for marker in anomaly_name_markers):
+                self.validation_errors.append(
+                    'File name indicates anomaly/diagnostics data. Please upload via the Diagnostics/Anomalies module.'
+                )
+                return False
+            
             # Read file based on type
             if file.name.endswith('.csv'):
                 df = pd.read_csv(file, nrows=5)  # Read first 5 rows
@@ -151,7 +164,14 @@ class EnhancedDataValidator:
                 return True
             
             # Validate DataFrame structure
-            return self._validate_dataframe_structure(df, schema_type)
+            if not self._validate_dataframe_structure(df, schema_type):
+                return False
+            
+            # Quick anomaly check on the sample
+            if not self._check_for_anomalies(df):
+                return False
+            
+            return True
             
         except Exception as e:
             self.validation_errors.append(f'Invalid file content: {str(e)}')
@@ -176,6 +196,54 @@ class EnhancedDataValidator:
             return False
         
         return True
+
+    def _check_for_anomalies(self, df: pd.DataFrame) -> bool:
+        """Reject obvious anomaly/diagnostics datasets at upload time.
+        Rules:
+        - Column names containing anomaly markers (anomaly, is_anomaly, outlier, blocked)
+        - Presence of boolean/flag columns with any True value suggests pre-computed anomalies
+        - Basic sanity checks for schemas (negative budgets/amounts, end_date before start_date)
+        """
+        try:
+            col_names = [c.lower() for c in df.columns]
+            markers = ['anomaly', 'is_anomaly', 'outlier', 'blocked']
+            if any(any(m in c for m in markers) for c in col_names):
+                self.validation_errors.append(
+                    'Detected anomaly indicator columns in file. Upload anomaly outputs to Diagnostics/Anomalies, not data ingestion.'
+                )
+                return False
+            
+            # Flag columns containing boolean indicators
+            for c in df.columns:
+                series = df[c]
+                if series.dtype == bool and series.any():
+                    self.validation_errors.append(
+                        f'Detected anomaly/flag column {c} with positive flags. Please remove anomaly flags before ingestion.'
+                    )
+                    return False
+            
+            # Basic cross-field sanity checks
+            normalized = {c.lower(): c for c in df.columns}
+            # Negative budgets/amounts should not exist
+            for key in ['budget_zar', 'amount_zar', 'cost_zar', 'revenue_zar', 'estimated_cost_zar', 'actual_cost_zar']:
+                if key in normalized:
+                    s = pd.to_numeric(df[normalized[key]], errors='coerce')
+                    if (s < 0).any():
+                        self.validation_errors.append(f'Negative values found in {normalized[key]} — data appears invalid/anomalous')
+                        return False
+            # Date ordering
+            if 'start_date' in normalized and 'end_date' in normalized:
+                sd = pd.to_datetime(df[normalized['start_date']], errors='coerce')
+                ed = pd.to_datetime(df[normalized['end_date']], errors='coerce')
+                if (ed < sd).any():
+                    self.validation_errors.append('End_Date is earlier than Start_Date for some rows — data appears invalid')
+                    return False
+            
+            return True
+        except Exception as e:
+            # If anomaly checks fail unexpectedly, block upload for safety
+            self.validation_errors.append(f'Anomaly validation failed: {e}')
+            return False
     
     def _validate_data_types(self, df, schema_type):
         """
@@ -405,6 +473,9 @@ class RealTimeDataValidator:
                 'is_valid': False,
                 'error': str(e)
             }
+
+
+
 
 
 
