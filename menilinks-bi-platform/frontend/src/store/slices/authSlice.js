@@ -40,16 +40,12 @@ export const logout = createAsyncThunk(
 export const getCurrentUser = createAsyncThunk(
   'auth/getCurrentUser',
   async (_, { rejectWithValue }) => {
-    // Temporarily return mock user data for testing
-    return {
-      id: 1,
-      username: 'admin',
-      email: 'admin@menilinks.com',
-      firstName: 'Admin',
-      lastName: 'User',
-      isStaff: true,
-      isSuperuser: true
-    };
+    try {
+      const response = await authService.getCurrentUser();
+      return response;
+    } catch (error) {
+      return rejectWithValue(error.response?.data?.error || error.response?.data?.message || 'Failed to get user data');
+    }
   }
 );
 
