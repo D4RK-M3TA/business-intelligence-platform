@@ -3,7 +3,7 @@ import { toast } from 'react-hot-toast';
 
 // Create axios instance
 const api = axios.create({
-  baseURL: process.env.REACT_APP_API_URL || 'http://localhost:8000/api/v1',
+  baseURL: process.env.REACT_APP_API_URL || 'http://127.0.0.1:8000/api/v1',
   timeout: 10000, // Reduced timeout for faster debugging
   headers: {
     'Content-Type': 'application/json',
