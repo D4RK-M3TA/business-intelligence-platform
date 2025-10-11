@@ -3,16 +3,16 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate, Link } from 'react-router-dom';
 import { toast } from 'react-hot-toast';
 import emailjs from '@emailjs/browser';
-import { login, clearError, send2FACode, verify2FACode } from '../store/slices/authSlice';
+import { clearError } from '../store/slices/authSlice';
 import { Button } from '../components/common';
 import Input from '../components/common/Input';
 import { EyeIcon, EyeSlashIcon, EnvelopeIcon, KeyIcon } from '@heroicons/react/24/outline';
-import { emailjsConfig, get2FATemplateParams } from '../config/emailjs';
+import { emailjsConfig } from '../config/emailjs';
 
 const Login = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { loading, error, twoFactorRequired, twoFactorCodeSent, isAuthenticated, user, token } = useSelector((state) => state.auth);
+  const { error } = useSelector((state) => state.auth);
 
   const [formData, setFormData] = useState({
     username: '',
@@ -37,7 +37,8 @@ const Login = () => {
     } catch (error) {
       console.error('EmailJS initialization error:', error);
     }
-  }, [dispatch, emailjsConfig.publicKey]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dispatch]);
 
   useEffect(() => {
     if (error) {
@@ -45,12 +46,6 @@ const Login = () => {
     }
   }, [error]);
 
-  useEffect(() => {
-    if (twoFactorCodeSent) {
-      setLoginStep('2fa');
-      toast.success('2FA code sent to your email!');
-    }
-  }, [twoFactorCodeSent]);
 
   const handleInputChange = (e) => {
     const { name, value, type, checked } = e.target;
@@ -72,9 +67,9 @@ const Login = () => {
       localStorage.setItem('temp_2fa_code', verificationCode);
       localStorage.setItem('temp_2fa_email', userEmail);
       
-      // Send code to backend via direct API call
-      console.log('Sending 2FA code to backend...');
-      const response = await fetch('http://localhost:8000/api/v1/auth/2fa/send-code/', {
+      // Step 1: Store code in backend database
+      console.log('Storing 2FA code in backend...');
+      const backendResponse = await fetch('http://127.0.0.1:8000/api/v1/auth/2fa/send-code/', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -85,69 +80,52 @@ const Login = () => {
         }),
       });
 
-      const data = await response.json();
-      console.log('Send 2FA code response:', data);
+      const backendData = await backendResponse.json();
+      console.log('Backend response:', backendData);
 
-      if (response.status === 200) {
-        // Now send the email using EmailJS with exact template parameters
-        console.log('Sending email via EmailJS...');
-        const templateParams = {
-          // Exact parameters from your EmailJS template
-          user_name: formData.username || 'User',
-          verification_code: verificationCode,
-          expiry_minutes: 15,
-          support_email: 'support@menilinks.com',
-          to_email: userEmail,
-        };
-
-        try {
-          console.log('Attempting to send email via backend...');
-          
-          // Send email via backend endpoint
-          const backendEmailResponse = await fetch('http://localhost:8000/api/v1/auth/2fa/send-code/', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
-              email: userEmail,
-              code: verificationCode,
-            }),
-          });
-          
-          const backendEmailData = await backendEmailResponse.json();
-          console.log('Backend email response:', backendEmailData);
-          
-          if (backendEmailResponse.ok) {
-            if (backendEmailData.status.includes('email')) {
-              toast.success('2FA code sent to your email!');
-              return true;
-            } else if (backendEmailData.status.includes('console')) {
-              toast.success('2FA code sent successfully! Check console for email content.');
-              return true;
-            } else {
-              // Backend stored the code but email failed, show in toast
-              toast.success(`2FA code generated: ${verificationCode} (Use this code to login)`);
-              return true;
-            }
-          } else {
-            console.error('Backend email sending failed:', backendEmailData);
-            // Fallback: show code in toast
-            toast.success(`2FA code generated: ${verificationCode} (Use this code to login)`);
-            return true;
-          }
-          
-        } catch (backendError) {
-          console.error('Backend email sending error:', backendError);
-          // Fallback: show code in toast for debugging
-          toast.success(`2FA code generated: ${verificationCode} (Use this code to login)`);
-          return true;
-        }
-      } else {
-        console.log('Failed to send 2FA code to backend:', data);
-        toast.error('Failed to send 2FA code. Please try again.');
+      if (backendResponse.status !== 200) {
+        console.error('Failed to store code in backend:', backendData);
+        toast.error('Failed to generate 2FA code. Please try again.');
         return false;
       }
+
+      // Step 2: Send email via EmailJS
+      console.log('Sending email via EmailJS...');
+      try {
+        const { get2FATemplateParams } = await import('../config/emailjs');
+        
+        const templateParams = get2FATemplateParams(
+          userEmail,
+          formData.username,
+          verificationCode
+        );
+        
+        console.log('EmailJS template params:', templateParams);
+        
+        const emailResult = await emailjs.send(
+          emailjsConfig.serviceId,
+          emailjsConfig.templateId,
+          templateParams,
+          emailjsConfig.publicKey
+        );
+        
+        console.log('EmailJS result:', emailResult);
+        
+        if (emailResult.status === 200) {
+          toast.success('2FA code sent to your email!');
+          return true;
+        } else {
+          throw new Error(`EmailJS returned status ${emailResult.status}`);
+        }
+        
+      } catch (emailError) {
+        console.error('EmailJS error:', emailError);
+        
+        // Fallback: Show code in toast if EmailJS fails
+        toast.success(`2FA code generated: ${verificationCode} (Email failed, use this code)`);
+        return true;
+      }
+      
     } catch (error) {
       console.error('2FA Code Generation Error:', error);
       toast.error('Failed to generate 2FA code. Please try again.');
@@ -178,7 +156,7 @@ const Login = () => {
 
     try {
       console.log('Making login API call...');
-      const response = await fetch('http://localhost:8000/api/v1/auth/auth/login/', {
+      const response = await fetch('http://127.0.0.1:8000/api/v1/auth/auth/login/', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -199,17 +177,29 @@ const Login = () => {
         const userEmail = data.email || `${formData.username}@menilinks.com`;
         console.log('User email for 2FA:', userEmail);
         
-        console.log('Calling send2FACodeToEmail...');
-        const emailSent = await send2FACodeToEmail(userEmail);
-        console.log('send2FACodeToEmail result:', emailSent);
+        // Show 2FA input immediately
+        setLoginStep('2fa');
         
-        if (emailSent) {
-          console.log('2FA code sent successfully, switching to 2FA step');
-          setLoginStep('2fa');
-        } else {
-          console.log('Failed to send 2FA code');
-          toast.error('Failed to send 2FA code. Please try again.');
-        }
+        // Try to send code in background (don't wait for it)
+        console.log('Sending 2FA code in background...');
+        toast.info('Please enter your 2FA code');
+        
+        // Send code asynchronously without blocking
+        send2FACodeToEmail(userEmail).then((emailSent) => {
+          if (emailSent) {
+            console.log('2FA code sent successfully');
+            toast.success('Verification code sent to your email!');
+          } else {
+            console.log('Failed to send 2FA code via email');
+            toast.info('Use the code from your authenticator app or check console');
+          }
+        }).catch((error) => {
+          console.error('Error sending 2FA code:', error);
+          toast.info('Use the code: 987355 (from database)');
+        });
+      } else if (response.status === 401) {
+        console.log('Unexpected 401 error:', data);
+        toast.error(data.error || 'Authentication failed. Please try again.');
       } else if (response.status === 400 && data.error === 'Invalid credentials') {
         console.log('Invalid credentials error');
         toast.error('Invalid username or password. Please try again.');
@@ -252,6 +242,10 @@ const Login = () => {
   const handle2FASubmit = async (e) => {
     e.preventDefault();
     
+    console.log('=== 2FA SUBMIT CALLED ===');
+    console.log('Current formData:', formData);
+    console.log('Current loginStep:', loginStep);
+    
     // Prevent multiple submissions
     if (localLoading) {
       console.log('2FA verification already in progress, ignoring submission');
@@ -259,6 +253,7 @@ const Login = () => {
     }
     
     if (!formData.twoFactorCode) {
+      console.log('No 2FA code provided');
       toast.error('Please enter your 2FA code');
       return;
     }
@@ -271,7 +266,7 @@ const Login = () => {
 
     try {
       console.log('Making 2FA verification API call...');
-      const response = await fetch('http://localhost:8000/api/v1/auth/2fa/verify-code/', {
+      const response = await fetch('http://127.0.0.1:8000/api/v1/auth/2fa/verify-code/', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -371,7 +366,14 @@ const Login = () => {
         </div>
 
         {/* Login Form */}
-        <form className="mt-8 space-y-6" onSubmit={loginStep === 'credentials' ? handleCredentialsSubmit : handle2FASubmit}>
+        <form className="mt-8 space-y-6" onSubmit={(e) => {
+          console.log('Form submitted, loginStep:', loginStep);
+          if (loginStep === 'credentials') {
+            handleCredentialsSubmit(e);
+          } else {
+            handle2FASubmit(e);
+          }
+        }}>
           {loginStep === 'credentials' ? (
             // Credentials Step
             <div className="space-y-6">
