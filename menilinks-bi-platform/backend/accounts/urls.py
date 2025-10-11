@@ -33,6 +33,7 @@ urlpatterns = [
     path('profile/update/', views.UpdateProfileView.as_view(), name='update-profile'),
     path('profile/avatar/', views.AvatarUploadView.as_view(), name='avatar-upload'),
     path('profile/preferences/', views.UserPreferencesView.as_view(), name='user-preferences'),
+    path('profile/delete/', views.DeleteAccountView.as_view(), name='delete-account'),
     
     # User management endpoints
     path('users/<uuid:pk>/activate/', views.ActivateUserView.as_view(), name='activate-user'),
