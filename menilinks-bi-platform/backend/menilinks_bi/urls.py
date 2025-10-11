@@ -6,7 +6,8 @@ from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
 from django.shortcuts import redirect
-from django.http import JsonResponse
+from django.http import JsonResponse, HttpResponse
+from django.views.generic import RedirectView
 from drf_spectacular.views import SpectacularAPIView, SpectacularRedocView, SpectacularSwaggerView
 
 # Brand the Django admin
@@ -34,6 +35,9 @@ def api_root(request):
 urlpatterns = [
     # Root redirect to admin
     path('', lambda request: redirect('admin:index'), name='root'),
+    
+    # Favicon
+    path('favicon.ico', RedirectView.as_view(url='/static/favicon.ico', permanent=True), name='favicon'),
     
     # Redirect accounts login to auth login
     path('accounts/login/', lambda request: redirect('/api/v1/auth/login/'), name='accounts_login'),
