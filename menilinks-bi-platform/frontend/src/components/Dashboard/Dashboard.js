@@ -7,12 +7,13 @@ import {
   TruckIcon,
   ClockIcon,
   Cog6ToothIcon,
+  BanknotesIcon,
 } from '@heroicons/react/24/outline';
 import KPICard from './KPICard';
 import ChartWidget from './ChartWidget';
 import { classNames } from '../../utils/helpers';
 
-const Dashboard = () => {
+const Dashboard = ({ timeRange, onTimeRangeChange, isTransitioning }) => {
 
   const { user } = useSelector((state) => state.auth);
   const {
@@ -29,62 +30,10 @@ const Dashboard = () => {
   console.log('Auth state:', { user, token: localStorage.getItem('token') });
 
   const [selectedDashboard, setSelectedDashboard] = useState(null);
-  const [timeRange, setTimeRange] = useState('90d');
   const hasSetDashboard = useRef(false);
 
-  // Use direct fetch instead of Redux for now
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        console.log('Dashboard: Fetching data directly...');
-        const response = await fetch(`http://localhost:8000/api/v1/dashboard/kpis/?timeRange=${timeRange}`);
-        if (response.ok) {
-          const data = await response.json();
-          console.log('Dashboard: Data received:', data);
-          // Set the data directly in component state for now
-          setKpisData(data);
-        } else {
-          console.error('Dashboard: HTTP error:', response.status);
-        }
-      } catch (error) {
-        console.error('Dashboard: Error fetching data:', error);
-      }
-    };
-
-    fetchData();
-  }, [timeRange]);
-
-  // Temporary state for direct data
-  const [kpisData, setKpisData] = useState(null);
-
-  useEffect(() => {
-    if (dashboards && dashboards.length > 0 && !selectedDashboard && !hasSetDashboard.current) {
-      // Set default dashboard based on user role
-      const defaultDashboard = dashboards.find(d => 
-        d.isDefault || d.name.toLowerCase().includes(user?.roles?.[0]?.toLowerCase())
-      ) || dashboards[0];
-      setSelectedDashboard(defaultDashboard);
-      hasSetDashboard.current = true;
-    } else if (!dashboards || dashboards.length === 0) {
-      // Set a default dashboard when none are available
-      setSelectedDashboard({
-        id: 1,
-        name: 'Main Dashboard',
-        description: 'Default dashboard view',
-        isDefault: true,
-        widgets: []
-      });
-      hasSetDashboard.current = true;
-    }
-  }, [dashboards, user]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  const timeRangeOptions = [
-    { value: '1d', label: 'Last 24 Hours' },
-    { value: '7d', label: 'Last 7 Days' },
-    { value: '30d', label: 'Last 30 Days' },
-    { value: '90d', label: 'Last 3 Months' },
-    { value: '1y', label: 'Last Year' },
-  ];
+  // Use Redux state for KPIs data
+  const kpisData = kpis;
 
   const quickStats = [
     {
@@ -92,7 +41,7 @@ const Dashboard = () => {
       value: kpisData?.totalRevenue?.value,
       change: kpisData?.totalRevenue?.change,
       changeType: kpisData?.totalRevenue?.changeType,
-      icon: CurrencyDollarIcon,
+      icon: BanknotesIcon, // Changed from CurrencyDollarIcon to BanknotesIcon for South African Rand
     },
     {
       title: 'Chrome Processed',
@@ -116,6 +65,38 @@ const Dashboard = () => {
       icon: ClockIcon,
     },
   ];
+  
+  // Debug logging in useEffect to avoid initialization issues
+  useEffect(() => {
+    console.log('Dashboard Component - Current State:', {
+      timeRange,
+      kpisData,
+      loading,
+      isTransitioning,
+      quickStats: quickStats.map(stat => ({ title: stat.title, value: stat.value }))
+    });
+  }, [timeRange, kpisData, loading, isTransitioning, quickStats]);
+
+  useEffect(() => {
+    if (dashboards && dashboards.length > 0 && !selectedDashboard && !hasSetDashboard.current) {
+      // Set default dashboard based on user role
+      const defaultDashboard = dashboards.find(d => 
+        d.isDefault || d.name.toLowerCase().includes(user?.roles?.[0]?.toLowerCase())
+      ) || dashboards[0];
+      setSelectedDashboard(defaultDashboard);
+      hasSetDashboard.current = true;
+    } else if (!dashboards || dashboards.length === 0) {
+      // Set a default dashboard when none are available
+      setSelectedDashboard({
+        id: 1,
+        name: 'Main Dashboard',
+        description: 'Default dashboard view',
+        isDefault: true,
+        widgets: []
+      });
+      hasSetDashboard.current = true;
+    }
+  }, [dashboards, user]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Debug logging
   console.log('Dashboard state:', { loading, kpiLoading, error, kpiError, dashboards, kpis });
@@ -157,54 +138,40 @@ const Dashboard = () => {
             {selectedDashboard?.name || 'Main Dashboard'}
           </h1>
           <p className="mt-1 text-sm text-gray-500">
-            Welcome back, {user?.firstName || 'Admin'}! Here's what's happening with your operations.
+            Dashboard overview and analytics
           </p>
         </div>
-        <div className="mt-4 sm:mt-0 flex items-center space-x-3">
-          {/* Time Range Selector */}
+        
+        <div className="flex items-center gap-2">
           <select
-            value={timeRange}
-            onChange={(e) => setTimeRange(e.target.value)}
-            className="rounded-md border-gray-300 text-sm focus:border-primary-500 focus:ring-primary-500"
+            value={timeRange || '90d'}
+            onChange={(e) => onTimeRangeChange && onTimeRangeChange(e.target.value)}
+            disabled={isTransitioning}
+            className={classNames(
+              "px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white transition-all duration-200",
+              isTransitioning && "opacity-50 cursor-not-allowed"
+            )}
           >
-            {timeRangeOptions.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
+            <option value="1d">Last 24 Hours</option>
+            <option value="7d">Last 7 Days</option>
+            <option value="30d">Last 30 Days</option>
+            <option value="90d">Last 3 Months</option>
+            <option value="1y">Last Year</option>
           </select>
-
-          {/* Dashboard Selector */}
-          {dashboards && dashboards.length > 1 && (
-            <select
-              value={selectedDashboard?.id || ''}
-              onChange={(e) => {
-                const dashboard = dashboards.find(d => d.id === parseInt(e.target.value));
-                setSelectedDashboard(dashboard);
-              }}
-              className="rounded-md border-gray-300 text-sm focus:border-primary-500 focus:ring-primary-500"
-            >
-              {dashboards.map((dashboard) => (
-                <option key={dashboard.id} value={dashboard.id}>
-                  {dashboard.name}
-                </option>
-              ))}
-            </select>
+          {isTransitioning && (
+            <div className="flex items-center text-sm text-blue-600">
+              <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-600 mr-1"></div>
+              <span className="text-xs">Updating...</span>
+            </div>
           )}
-
-          <Button
-            variant="outline"
-            size="sm"
-            icon={Cog6ToothIcon}
-            onClick={() => {/* Navigate to dashboard settings */}}
-          >
-            Customize
-          </Button>
         </div>
       </div>
 
       {/* Quick Stats */}
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      <div className={classNames(
+        "grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4 transition-opacity duration-300",
+        isTransitioning && "opacity-60"
+      )}>
         {quickStats.map((stat, index) => (
           <StatCard
             key={index}
