@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
+import { useSelector } from 'react-redux';
 import { toast } from 'react-hot-toast';
-import { Card, Button, Loading } from '../components/common';
+import { Card, Button } from '../components/common';
 import Input from '../components/common/Input';
 import {
   UserIcon,
@@ -20,24 +20,36 @@ import {
 } from '@heroicons/react/24/outline';
 
 const Profile = () => {
-  const dispatch = useDispatch();
   const { user } = useSelector((state) => state.auth);
   
   const [activeTab, setActiveTab] = useState('overview');
   const [loading, setLoading] = useState(false);
   const [editing, setEditing] = useState(false);
   const [formData, setFormData] = useState({
-    firstName: user?.firstName || 'John',
-    lastName: user?.lastName || 'Doe',
-    email: user?.email || 'john.doe@company.com',
-    phone: '+1 (555) 123-4567',
-    department: 'Engineering',
-    role: 'Senior Developer',
-    bio: 'Passionate about data analytics and business intelligence. 5+ years of experience in developing scalable solutions.',
-    location: 'New York, NY',
-    website: 'https://johndoe.dev',
-    linkedin: 'https://linkedin.com/in/johndoe'
+    firstName: user?.first_name || user?.firstName || 'User',
+    lastName: user?.last_name || user?.lastName || 'Name',
+    email: user?.email || 'user@menilinks.co.za',
+    phone: '+27 82 123 4567',
+    department: 'Mining Operations',
+    role: 'Data Analyst',
+    bio: 'Specialist in ML-powered business intelligence with expertise in project prediction, sales forecasting, customer churn analysis, and anomaly detection for mining operations.',
+    location: 'Polokwane, Limpopo',
+    website: 'https://menilinks.co.za',
+    linkedin: 'https://linkedin.com/in/user'
   });
+
+  // Update form data when user data changes
+  useEffect(() => {
+    if (user) {
+      setFormData(prev => ({
+        ...prev,
+        firstName: user.first_name || user.firstName || prev.firstName,
+        lastName: user.last_name || user.lastName || prev.lastName,
+        email: user.email || prev.email,
+        username: user.username || prev.username
+      }));
+    }
+  }, [user]);
 
   const tabs = [
     { id: 'overview', label: 'Overview' },
@@ -47,50 +59,50 @@ const Profile = () => {
   ];
 
   const stats = [
-    { label: 'Dashboards Created', value: '12', icon: ChartBarIcon, color: 'blue' },
-    { label: 'Reports Generated', value: '48', icon: DocumentTextIcon, color: 'green' },
-    { label: 'Alerts Configured', value: '8', icon: BellIcon, color: 'yellow' },
-    { label: 'Days Active', value: '156', icon: CalendarIcon, color: 'purple' }
+    { label: 'ML Models Deployed', value: '5', icon: ChartBarIcon, color: 'blue' },
+    { label: 'Data Sources', value: '3', icon: DocumentTextIcon, color: 'green' },
+    { label: 'Active Alerts', value: '8', icon: BellIcon, color: 'yellow' },
+    { label: 'Predictions Made', value: '156', icon: CalendarIcon, color: 'purple' }
   ];
 
   const recentActivity = [
     {
       id: 1,
       type: 'dashboard',
-      action: 'Created new dashboard',
-      target: 'Q4 Sales Performance',
+      action: 'Ran project prediction',
+      target: 'Loading Task Duration & Cost',
       timestamp: '2 hours ago',
       icon: ChartBarIcon
     },
     {
       id: 2,
       type: 'report',
-      action: 'Generated report',
-      target: 'Monthly Revenue Analysis',
+      action: 'Generated sales forecast',
+      target: 'Chrome Ore Revenue Projection',
       timestamp: '5 hours ago',
       icon: DocumentTextIcon
     },
     {
       id: 3,
       type: 'alert',
-      action: 'Configured alert',
-      target: 'Low Inventory Warning',
+      action: 'Configured anomaly detection',
+      target: 'Cost Pattern Monitoring',
       timestamp: '1 day ago',
       icon: BellIcon
     },
     {
       id: 4,
       type: 'settings',
-      action: 'Updated profile',
-      target: 'Contact information',
+      action: 'Uploaded sales data',
+      target: '252 Records Processed',
       timestamp: '2 days ago',
       icon: CogIcon
     },
     {
       id: 5,
       type: 'view',
-      action: 'Viewed dashboard',
-      target: 'Production Metrics',
+      action: 'Analyzed customer churn',
+      target: 'RFM Analysis Results',
       timestamp: '3 days ago',
       icon: EyeIcon
     }
@@ -99,35 +111,35 @@ const Profile = () => {
   const achievements = [
     {
       id: 1,
-      title: 'Dashboard Master',
-      description: 'Created 10+ dashboards',
+      title: 'ML Model Deployer',
+      description: 'Successfully deployed 5 ML models',
       icon: TrophyIcon,
       earned: true,
       date: '2024-01-15'
     },
     {
       id: 2,
-      title: 'Data Explorer',
-      description: 'Analyzed 100+ datasets',
+      title: 'Data Analyst Expert',
+      description: 'Processed 252+ sales records',
       icon: StarIcon,
       earned: true,
       date: '2024-01-10'
     },
     {
       id: 3,
-      title: 'Report Specialist',
-      description: 'Generated 50+ reports',
+      title: 'Prediction Master',
+      description: 'Generated 100+ predictions',
       icon: DocumentTextIcon,
       earned: false,
-      progress: 48
+      progress: 156
     },
     {
       id: 4,
-      title: 'Early Adopter',
-      description: 'Active for 180+ days',
+      title: 'Churn Prediction Specialist',
+      description: 'Built customer retention models',
       icon: FireIcon,
       earned: false,
-      progress: 156
+      progress: 85
     }
   ];
 
@@ -150,18 +162,18 @@ const Profile = () => {
 
   const handleCancelEdit = () => {
     setEditing(false);
-    // Reset form data to original values
+    // Reset form data to original user values
     setFormData({
-      firstName: user?.firstName || 'John',
-      lastName: user?.lastName || 'Doe',
-      email: user?.email || 'john.doe@company.com',
-      phone: '+1 (555) 123-4567',
-      department: 'Engineering',
-      role: 'Senior Developer',
-      bio: 'Passionate about data analytics and business intelligence. 5+ years of experience in developing scalable solutions.',
-      location: 'New York, NY',
-      website: 'https://johndoe.dev',
-      linkedin: 'https://linkedin.com/in/johndoe'
+      firstName: user?.first_name || user?.firstName || 'User',
+      lastName: user?.last_name || user?.lastName || 'Name',
+      email: user?.email || 'user@menilinks.co.za',
+      phone: '+27 82 123 4567',
+      department: 'Mining Operations',
+      role: 'Data Analyst',
+      bio: 'Specialist in ML-powered business intelligence with expertise in project prediction, sales forecasting, customer churn analysis, and anomaly detection for mining operations.',
+      location: 'Polokwane, Limpopo',
+      website: 'https://menilinks.co.za',
+      linkedin: 'https://linkedin.com/in/user'
     });
   };
 
@@ -353,12 +365,14 @@ const Profile = () => {
                         onChange={(e) => handleInputChange('department', e.target.value)}
                         className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                       >
-                        <option>Engineering</option>
-                        <option>Marketing</option>
-                        <option>Sales</option>
+                        <option>Mining Operations</option>
+                        <option>Data Analytics</option>
+                        <option>Plant Engineering</option>
+                        <option>Quality Control</option>
+                        <option>Environmental</option>
+                        <option>Maintenance</option>
+                        <option>Safety</option>
                         <option>Finance</option>
-                        <option>HR</option>
-                        <option>Operations</option>
                       </select>
                     </div>
                     <div>
@@ -427,6 +441,14 @@ const Profile = () => {
                     <a href={formData.website} className="text-sm text-blue-600 hover:text-blue-800">
                       {formData.website}
                     </a>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-sm font-medium text-gray-500">Data Sources</span>
+                    <span className="text-sm text-gray-900">3 Active</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-sm font-medium text-gray-500">ML Models</span>
+                    <span className="text-sm text-gray-900">5 Deployed</span>
                   </div>
                 </div>
               </Card>
@@ -556,19 +578,19 @@ const Profile = () => {
           <h3 className="text-lg font-semibold text-gray-900 mb-4">User Preferences</h3>
           <div className="space-y-6">
             <div>
-              <h4 className="text-sm font-medium text-gray-900 mb-3">Dashboard Preferences</h4>
+              <h4 className="text-sm font-medium text-gray-900 mb-3">ML Model Preferences</h4>
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-sm font-medium text-gray-900">Auto-refresh dashboards</p>
-                    <p className="text-sm text-gray-500">Automatically refresh data every 5 minutes</p>
+                    <p className="text-sm font-medium text-gray-900">Auto-retrain models</p>
+                    <p className="text-sm text-gray-500">Automatically retrain ML models weekly</p>
                   </div>
                   <input type="checkbox" defaultChecked className="h-4 w-4 text-blue-600" />
                 </div>
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-sm font-medium text-gray-900">Show data tooltips</p>
-                    <p className="text-sm text-gray-500">Display detailed information on hover</p>
+                    <p className="text-sm font-medium text-gray-900">Show prediction confidence</p>
+                    <p className="text-sm text-gray-500">Display confidence scores for predictions</p>
                   </div>
                   <input type="checkbox" defaultChecked className="h-4 w-4 text-blue-600" />
                 </div>
@@ -576,21 +598,41 @@ const Profile = () => {
             </div>
 
             <div>
-              <h4 className="text-sm font-medium text-gray-900 mb-3">Notification Preferences</h4>
+              <h4 className="text-sm font-medium text-gray-900 mb-3">Alert Preferences</h4>
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-sm font-medium text-gray-900">Email notifications</p>
-                    <p className="text-sm text-gray-500">Receive updates via email</p>
+                    <p className="text-sm font-medium text-gray-900">Anomaly alerts</p>
+                    <p className="text-sm text-gray-500">Get notified of unusual cost patterns</p>
                   </div>
                   <input type="checkbox" defaultChecked className="h-4 w-4 text-blue-600" />
                 </div>
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-sm font-medium text-gray-900">Browser notifications</p>
-                    <p className="text-sm text-gray-500">Show desktop notifications</p>
+                    <p className="text-sm font-medium text-gray-900">Model performance alerts</p>
+                    <p className="text-sm text-gray-500">Alert when prediction accuracy drops</p>
                   </div>
-                  <input type="checkbox" className="h-4 w-4 text-blue-600" />
+                  <input type="checkbox" defaultChecked className="h-4 w-4 text-blue-600" />
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <h4 className="text-sm font-medium text-gray-900 mb-3">Data Preferences</h4>
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm font-medium text-gray-900">Auto-sync data sources</p>
+                    <p className="text-sm text-gray-500">Automatically sync weighbridge and sales data</p>
+                  </div>
+                  <input type="checkbox" defaultChecked className="h-4 w-4 text-blue-600" />
+                </div>
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm font-medium text-gray-900">Export predictions</p>
+                    <p className="text-sm text-gray-500">Allow exporting ML prediction results</p>
+                  </div>
+                  <input type="checkbox" defaultChecked className="h-4 w-4 text-blue-600" />
                 </div>
               </div>
             </div>
